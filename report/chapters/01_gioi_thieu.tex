@@ -1,0 +1,61 @@
+\chapter{Giới thiệu}
+\label{chap:intro}
+
+\section{Bối cảnh và động lực}
+
+Trong quy trình phát triển phần mềm, giao diện người dùng (UI) là thành phần người dùng cuối tiếp xúc trực tiếp và có ảnh hưởng lớn đến trải nghiệm sản phẩm. Khi bắt đầu thiết kế một màn hình mới như đăng nhập, giỏ hàng hay trang cài đặt, nhà thiết kế và lập trình viên giao diện thường tham khảo các màn hình tương tự từ những ứng dụng đã phổ biến để học hỏi cách bố trí thành phần, luồng thao tác và quy ước thiết kế. Nhu cầu này phổ biến đến mức đã hình thành các dịch vụ thương mại chuyên thu thập và phân loại ảnh chụp màn hình ứng dụng để phục vụ tra cứu, ví dụ Mobbin~\cite{mobbin}.
+
+Tuy nhiên, việc tìm kiếm tham chiếu giao diện vẫn còn nhiều hạn chế:
+\begin{itemize}
+  \item \textbf{Tìm theo từ khoá} chỉ khớp được chữ xuất hiện trên màn hình hoặc nhãn được gán thủ công. Nó không hiểu được các mô tả mang tính bố cục như ``màn hình có lưới ảnh và thanh điều hướng dưới cùng''.
+  \item \textbf{Tìm theo ảnh} bằng các mô hình thị giác tổng quát nắm bắt được hình thức nhưng dễ bỏ sót ngữ nghĩa nằm trong phần chữ, vốn chiếm tỉ lệ lớn trên giao diện.
+  \item \textbf{Duyệt theo danh mục} đòi hỏi gán nhãn thủ công tốn kém và không linh hoạt với các nhu cầu tìm kiếm mới.
+\end{itemize}
+
+Một màn hình giao diện về bản chất là một đối tượng \emph{đa phương thức}: vừa là một bức ảnh, vừa chứa văn bản có cấu trúc (nhãn nút, tiêu đề, ô nhập liệu) được mô tả trong cây giao diện (\emph{view hierarchy}). Sự phát triển của các mô hình thị giác--ngôn ngữ như CLIP~\cite{radford2021clip} cho phép ánh xạ ảnh và câu chữ vào cùng một không gian vector, từ đó tìm ảnh bằng mô tả tự nhiên. Đồng thời, các mô hình ngôn ngữ lớn (LLM) có khả năng gọi công cụ mở ra cách tương tác hội thoại với hệ thống tìm kiếm: người dùng có thể hỏi tiếp, so sánh và yêu cầu giải thích kết quả. Những tiến bộ này là cơ sở để xây dựng một hệ thống truy hồi giao diện vừa chính xác hơn, vừa thân thiện hơn.
+
+\section{Mục tiêu}
+
+Đề tài hướng tới thiết kế và xây dựng \sys{}, một hệ thống truy hồi thông tin cho ảnh chụp màn hình giao diện di động, với các mục tiêu cụ thể:
+\begin{enumerate}
+  \item Phát biểu bài toán, xác định các tình huống sử dụng cùng yêu cầu chức năng và phi chức năng của hệ thống.
+  \item Thu thập và tiền xử lý một kho dữ liệu màn hình giao diện công khai có chú thích, trích xuất văn bản và thành phần giao diện từ cây giao diện.
+  \item Tổ chức lưu trữ dữ liệu phục vụ tìm kiếm: cơ sở dữ liệu quan hệ cho siêu dữ liệu, chỉ mục vector cho embedding và chỉ mục đảo cho văn bản.
+  \item Phát triển bộ máy tìm kiếm hỗ trợ truy vấn bằng văn bản và bằng ảnh, kết hợp tín hiệu từ vựng và tín hiệu thị giác.
+  \item Tích hợp trợ lý hội thoại dựa trên LLM, kết hợp tìm kiếm với hỏi đáp về các màn hình đã truy hồi.
+  \item Đánh giá định lượng các phương pháp truy hồi và phân tích cấu trúc kho dữ liệu bằng kỹ thuật khai phá dữ liệu không giám sát.
+\end{enumerate}
+
+\section{Câu hỏi nghiên cứu}
+
+Ngoài việc xây dựng hệ thống, đề tài trả lời bốn câu hỏi nghiên cứu sau:
+\begin{description}[leftmargin=1.2cm,style=nextline]
+  \item[RQ1] Mô hình thị giác--ngôn ngữ tổng quát (CLIP, không tinh chỉnh) truy hồi màn hình giao diện hiệu quả đến đâu so với tìm kiếm từ vựng (BM25) trên văn bản giao diện?
+  \item[RQ2] Kết hợp hai nguồn tín hiệu có cải thiện độ chính xác so với từng phương pháp đơn lẻ không, và chiến lược kết hợp nào (dựa trên thứ hạng hay dựa trên điểm số) hiệu quả hơn?
+  \item[RQ3] Phân cụm không giám sát trên không gian embedding có phát hiện được các nhóm màn hình có ý nghĩa về chức năng không?
+  \item[RQ4] Trợ lý hội thoại dựa trên LLM có định tuyến đúng truy vấn tới công cụ tìm kiếm phù hợp và trả lời bám sát dữ liệu truy hồi không?
+\end{description}
+
+\section{Các nghiên cứu liên quan}
+
+\paragraph{Dữ liệu giao diện di động.} RICO~\cite{deka2017rico} là kho dữ liệu lớn đầu tiên về giao diện ứng dụng Android, gồm ảnh chụp màn hình kèm cây giao diện, được thu thập bằng cách kết hợp người thao tác và khám phá tự động. Screen2Words~\cite{wang2021screen2words} bổ sung các câu tóm tắt ngắn do con người viết cho từng màn hình, phục vụ bài toán mô tả màn hình tự động. Đề tài sử dụng chính các câu tóm tắt này làm truy vấn đánh giá.
+
+\paragraph{Truy hồi giao diện.} Swire~\cite{huang2019swire} đề xuất tìm màn hình bằng bản phác thảo tay, sử dụng mạng học sâu được huấn luyện để ánh xạ phác thảo và ảnh chụp vào chung một không gian. Screen2Vec~\cite{li2021screen2vec} học embedding ngữ nghĩa cho màn hình bằng cách kết hợp văn bản, loại thành phần và bố cục, nhằm phục vụ truy hồi các màn hình tương tự. Khác với các công trình trên vốn đòi hỏi huấn luyện mô hình chuyên biệt, \sys{} sử dụng mô hình tiền huấn luyện ở chế độ \emph{zero-shot}, kết hợp với chỉ mục từ vựng cổ điển, nên triển khai nhanh và dễ mở rộng.
+
+\paragraph{Biểu diễn thị giác--ngôn ngữ.} CLIP~\cite{radford2021clip} học biểu diễn chung cho ảnh và văn bản bằng học tương phản trên hàng trăm triệu cặp ảnh--chú thích. Phiên bản mã nguồn mở OpenCLIP~\cite{cherti2023openclip}, huấn luyện trên LAION~\cite{schuhmann2022laion}, cho phép sử dụng các mô hình mạnh không phụ thuộc API đóng.
+
+\paragraph{Truy hồi lai và hệ thống hỏi đáp.} BM25~\cite{robertson2009bm25} vẫn là phương pháp nền tảng mạnh cho truy hồi văn bản. Reciprocal Rank Fusion (RRF)~\cite{cormack2009rrf} là kỹ thuật kết hợp nhiều danh sách xếp hạng đơn giản nhưng hiệu quả, không cần chuẩn hoá điểm số. Mô hình sinh tăng cường truy hồi (RAG)~\cite{lewis2020rag} và mô thức LLM tự lựa chọn hành động/công cụ~\cite{yao2023react} là cơ sở cho thiết kế trợ lý hội thoại của hệ thống.
+
+\section{Đóng góp}
+
+Các đóng góp chính của đề tài gồm:
+\begin{enumerate}
+  \item Một pipeline truy hồi lai cho màn hình giao diện, kết hợp văn bản cấu trúc trích từ cây giao diện (BM25) với embedding ảnh (CLIP) bằng Reciprocal Rank Fusion.
+  \item Một đánh giá thực nghiệm có hệ thống trên 4.310 màn hình với 21.550 truy vấn, bao gồm các nghiên cứu loại bỏ (\emph{ablation}) về tiền xử lý ảnh, kích thước mô hình và chiến lược kết hợp.
+  \item Một phân tích cấu trúc kho giao diện bằng phân cụm K-means và trực quan hoá t-SNE.
+  \item Một nguyên mẫu hệ thống hoàn chỉnh có giao diện web và trợ lý hội thoại LLM với cơ chế gọi hàm, có thể dùng để tra cứu tham chiếu giao diện.
+\end{enumerate}
+
+\section{Bố cục báo cáo}
+
+Phần còn lại của báo cáo được tổ chức như sau. Chương~\ref{chap:problem} phát biểu bài toán, các tình huống sử dụng và yêu cầu hệ thống. Chương~\ref{chap:data} trình bày nguồn dữ liệu, phương thức thu thập, tiền xử lý và phân tích khám phá dữ liệu. Chương~\ref{chap:storage} mô tả cách tổ chức lưu trữ và các phương pháp truy hồi. Chương~\ref{chap:system} trình bày kiến trúc hệ thống, bộ máy tìm kiếm và trợ lý hội thoại. Chương~\ref{chap:exp} trình bày thực nghiệm và thảo luận kết quả. Chương~\ref{chap:conclusion} tổng kết, nêu hạn chế và hướng phát triển.

@@ -129,3 +129,15 @@ phase3_evaluation:
   bootstrap_samples: 1000
   screenshot_viewport: [1440, 900]
   screenshot_scale: 2
+demo_video:
+  output: docs/demo.mp4
+  report: docs/tasks/phase4_video_report.md
+  evidence: logs/demo_validation.json
+  viewport: [1440, 900]
+  test_screen_id: 118
+  startup_timeout_seconds: 180
+  action_timeout_seconds: 120
+  pause_seconds: 4
+  answer_pause_seconds: 8
+  minimum_duration_seconds: 90
+  typing_delay_ms: 55

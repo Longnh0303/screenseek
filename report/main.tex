@@ -1,0 +1,97 @@
+% =====================================================================
+% ScreenSeek — Báo cáo kỹ thuật Miniproject
+% Biên dịch: XeLaTeX  (latexmk -xelatex main.tex)  — Overleaf: Menu > Compiler > XeLaTeX
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------- Font & ngôn ngữ ----------
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]  % Times, đủ dấu tiếng Việt; gọi theo tên file để chạy được trên mọi máy (TeX Live/MiKTeX/Tectonic/Overleaf)
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.95]
+% Không dùng babel: tắt ngắt từ để tránh tách sai âm tiết tiếng Việt
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=3em
+
+% ---------- Trình bày trang ----------
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+\usepackage{setspace}\onehalfspacing
+\usepackage{microtype}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\bfseries\Large\centering}{\MakeUppercase{\chaptername}~\thechapter}{0.5em}{\LARGE\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape ScreenSeek}\fancyhead[R]{\small\itshape\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Toán, bảng, hình ----------
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs,tabularx,multirow,makecell,array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage[shortlabels]{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible,
+        keywordstyle=\color{blue!60!black}\bfseries,commentstyle=\color{gray}}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\SetAlgorithmName{Thuật toán}{thuật toán}{Danh mục thuật toán}
+\SetKwInput{KwIn}{Đầu vào}\SetKwInput{KwOut}{Đầu ra}
+
+% ---------- Tài liệu tham khảo & liên kết ----------
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Việt hoá nhãn ----------
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình vẽ}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\abstractname}{Tóm tắt}
+
+% ---------- Macro tiện ích ----------
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\sys}{\textsc{ScreenSeek}}
+% Chèn hình nếu đã có file, nếu chưa có thì vẽ khung giữ chỗ (để báo cáo luôn biên dịch được)
+\newcommand{\figOrTodo}[2][0.85\linewidth]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%
+    \fbox{\parbox[c][4cm][c]{#1}{\centering\color{red}Chưa có hình: \texttt{figures/\detokenize{#2}}}}}}
+
+% =====================================================================
+\begin{document}
+
+\input{chapters/00_bia}
+
+\pagenumbering{roman}
+\input{chapters/00_tom_tat}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/01_gioi_thieu}
+\input{chapters/02_bai_toan}
+\input{chapters/03_du_lieu}
+\input{chapters/04_to_chuc_du_lieu}
+\input{chapters/05_he_thong}
+\input{chapters/06_thuc_nghiem}
+\input{chapters/07_ket_luan}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

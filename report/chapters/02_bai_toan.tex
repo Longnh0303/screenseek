@@ -1,0 +1,208 @@
+\chapter{Phát biểu bài toán và yêu cầu hệ thống}
+\label{chap:problem}
+
+\section{Phát biểu bài toán}
+
+Cho một kho gồm $N$ màn hình giao diện $\mathcal{D} = \{d_1, d_2, \dots, d_N\}$. Mỗi màn hình được mô tả bởi bộ ba
+\begin{equation}
+  d_i = (I_i,\; T_i,\; M_i),
+\end{equation}
+trong đó $I_i$ là ảnh chụp màn hình, $T_i$ là văn bản cấu trúc trích xuất từ cây giao diện (nhãn nút, tiêu đề, mô tả khả năng truy cập), và $M_i$ là siêu dữ liệu (ứng dụng, danh mục ứng dụng, thống kê thành phần giao diện).
+
+Người dùng đưa ra một truy vấn $q$ thuộc một trong hai dạng:
+\begin{itemize}
+  \item \textbf{Truy vấn văn bản} $q^{\text{text}}$: một mô tả bằng ngôn ngữ tự nhiên, ví dụ \emph{``login screen with google button''};
+  \item \textbf{Truy vấn ảnh} $q^{\text{img}}$: một ảnh mockup, bản phác hoặc ảnh chụp màn hình tham chiếu.
+\end{itemize}
+
+Bài toán truy hồi là xây dựng một hàm tính điểm liên quan $s(q, d_i)$ và trả về danh sách $k$ màn hình có điểm cao nhất:
+\begin{equation}
+  \mathcal{R}_k(q) = \operatorname*{top\text{-}k}_{d_i \in \mathcal{D}} \; s(q, d_i),
+\end{equation}
+có thể kèm ràng buộc lọc theo siêu dữ liệu $M_i$ (ví dụ chỉ lấy màn hình thuộc danh mục \emph{Shopping}).
+
+Bên cạnh truy hồi, hệ thống cần một \textbf{trợ lý hội thoại}. Với chuỗi hội thoại $h = (u_1, a_1, \dots, u_t)$, trợ lý quyết định có cần gọi bộ máy tìm kiếm hay không, sau đó sinh câu trả lời $a_t$ \emph{dựa trên} các màn hình đã truy hồi và siêu dữ liệu của chúng, chứ không dựa trên kiến thức tự có của mô hình ngôn ngữ.
+
+\section{Tác nhân và tình huống sử dụng}
+
+Hệ thống có hai nhóm tác nhân:
+\begin{itemize}
+  \item \textbf{Người dùng tra cứu}: lập trình viên giao diện, nhà thiết kế UI/UX hoặc Product Owner. Nhóm này cần tìm màn hình tham chiếu khi thiết kế hoặc làm rõ yêu cầu. Trong quy trình Agile, nhu cầu này thường xuất hiện ở buổi làm mịn backlog (\emph{Backlog Refinement}), khi nhóm cần hình dung giao diện cho một user story trước khi ước lượng.
+  \item \textbf{Quản trị viên dữ liệu}: người xây dựng, cập nhật chỉ mục và chạy đánh giá chất lượng truy hồi.
+\end{itemize}
+
+Hình~\ref{fig:usecase} trình bày sơ đồ tình huống sử dụng tổng quát; Bảng~\ref{tab:usecases} mô tả tóm tắt từng tình huống.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[
+  uc/.style={ellipse,draw,thick,fill=blue!5,minimum width=6.0cm,minimum height=0.8cm,font=\small,align=center,inner sep=1pt},
+  actor/.pic={
+    \draw[thick] (0,0.55) circle (0.18);
+    \draw[thick] (0,0.37)--(0,-0.15);
+    \draw[thick] (-0.3,0.2)--(0.3,0.2);
+    \draw[thick] (0,-0.15)--(-0.22,-0.55);
+    \draw[thick] (0,-0.15)--(0.22,-0.55);
+  },
+  link/.style={thin}
+]
+  % Ranh giới hệ thống
+  \node[uc] (u1) at (0, 4.0)  {UC01: Tìm màn hình bằng văn bản};
+  \node[uc] (u2) at (0, 2.9)  {UC02: Tìm màn hình bằng ảnh};
+  \node[uc] (u3) at (0, 1.8)  {UC03: Lọc theo danh mục / ứng dụng};
+  \node[uc] (u4) at (0, 0.7)  {UC04: Xem chi tiết màn hình};
+  \node[uc] (u5) at (0,-0.4)  {UC05: Hỏi đáp với trợ lý};
+  \node[uc] (u6) at (0,-1.5)  {UC06: So sánh các màn hình};
+  \node[uc] (u7) at (8.4, 2.3){UC07: Xây dựng / cập nhật chỉ mục};
+  \node[uc] (u8) at (8.4, 0.9){UC08: Chạy đánh giá truy hồi};
+  \begin{scope}[on background layer]
+    \node[draw,thick,rounded corners,fit=(u1)(u6)(u7)(u8),inner sep=12pt,
+          label={[font=\bfseries]above:Hệ thống ScreenSeek}] (sys) {};
+  \end{scope}
+  % Tác nhân (đặt theo mép ranh giới hệ thống)
+  \path (sys.west) ++(-1.4,0.6) coordinate (P1);
+  \path (sys.east) ++(1.4,0.6) coordinate (P2);
+  \pic at (P1) {actor};
+  \node[font=\small,align=center,below=0.6cm of P1] {Người dùng\\tra cứu};
+  \pic at (P2) {actor};
+  \node[font=\small,align=center,below=0.6cm of P2] {Quản trị viên\\dữ liệu};
+  \path (P1) ++(0.35,-0.1) coordinate (A1);
+  \path (P2) ++(-0.35,-0.1) coordinate (A2);
+  \foreach \u in {u1,u2,u3,u4,u5,u6} \draw[link] (A1) -- (\u.west);
+  \foreach \u in {u7,u8} \draw[link] (A2) -- (\u.east);
+  % Quan hệ include
+  \draw[-{Stealth},dashed,font=\scriptsize] (u5.east) to[out=0,in=0,looseness=0.9] node[right,pos=0.5]{\guillemotleft include\guillemotright} (u1.east);
+\end{tikzpicture}}
+\caption{Sơ đồ tình huống sử dụng tổng quát của hệ thống \sys{}.}
+\label{fig:usecase}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Mô tả tóm tắt các tình huống sử dụng.}
+\label{tab:usecases}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+\textbf{Mã} & \textbf{Tên} & \textbf{Mô tả} \\
+\midrule
+UC01 & Tìm bằng văn bản & Người dùng nhập mô tả màn hình cần tìm; hệ thống trả về danh sách $k$ màn hình phù hợp nhất kèm điểm số. \\
+UC02 & Tìm bằng ảnh & Người dùng tải lên ảnh mockup/ảnh chụp; hệ thống trả về các màn hình có hình thức tương tự. \\
+UC03 & Lọc kết quả & Giới hạn kết quả theo danh mục ứng dụng (Shopping, Social, \ldots) hoặc theo một ứng dụng cụ thể. \\
+UC04 & Xem chi tiết & Hiển thị ảnh lớn, mô tả, văn bản trên giao diện và thống kê thành phần của một màn hình. \\
+UC05 & Hỏi đáp với trợ lý & Người dùng trò chuyện nhiều lượt; trợ lý tự gọi chức năng tìm kiếm và trả lời câu hỏi về các màn hình tìm được. \\
+UC06 & So sánh màn hình & Trợ lý so sánh bố cục và thành phần giữa 2--3 màn hình được chọn. \\
+UC07 & Xây dựng chỉ mục & Quản trị viên chạy pipeline tiền xử lý, sinh embedding và xây dựng chỉ mục; hỗ trợ bổ sung dữ liệu mới. \\
+UC08 & Chạy đánh giá & Quản trị viên chạy bộ đánh giá chuẩn để đo chất lượng truy hồi khi thay đổi mô hình hoặc tham số. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:uc05} đặc tả chi tiết tình huống trung tâm UC05, nơi tìm kiếm và hỏi đáp được kết hợp.
+
+\begin{table}[H]
+\centering
+\caption{Đặc tả chi tiết tình huống UC05 -- Hỏi đáp với trợ lý hội thoại.}
+\label{tab:uc05}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.2cm}X@{}}
+\toprule
+Tác nhân chính & Người dùng tra cứu \\
+Tiền điều kiện & Chỉ mục đã được xây dựng; khoá API của mô hình ngôn ngữ hợp lệ. \\
+Luồng chính &
+\begin{enumerate}[nosep,leftmargin=*]
+  \item Người dùng nhập câu hỏi (tiếng Việt hoặc tiếng Anh), có thể kèm ảnh.
+  \item Trợ lý phân tích ý định và chọn công cụ phù hợp (tìm bằng văn bản, tìm bằng ảnh, xem chi tiết, so sánh).
+  \item Hệ thống thực thi công cụ, trả về danh sách màn hình kèm siêu dữ liệu.
+  \item Trợ lý tổng hợp câu trả lời dựa trên kết quả và hiển thị kèm ảnh thu nhỏ.
+  \item Người dùng hỏi tiếp, tham chiếu kết quả trước (``màn hình thứ 2 có gì?''); quay lại bước 2.
+\end{enumerate} \\
+Luồng thay thế & 3a. Không có kết quả phù hợp: trợ lý thông báo và gợi ý diễn đạt lại truy vấn. \\
+               & 2a. Câu hỏi không liên quan đến giao diện: trợ lý trả lời ngắn gọn, không gọi công cụ. \\
+Hậu điều kiện & Lịch sử hội thoại và kết quả gần nhất được lưu trong phiên làm việc. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Yêu cầu chức năng}
+
+Các yêu cầu chức năng được liệt kê trong Bảng~\ref{tab:fr}, xếp độ ưu tiên theo phương pháp MoSCoW (\emph{Must}, \emph{Should}, \emph{Could}, \emph{Won't}).
+
+\begin{table}[H]
+\centering
+\caption{Yêu cầu chức năng.}
+\label{tab:fr}
+\small
+\begin{tabularx}{\linewidth}{@{}lXcc@{}}
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ưu tiên} & \textbf{UC} \\
+\midrule
+FR01 & Nhận truy vấn văn bản, trả về $k$ màn hình phù hợp nhất (mặc định $k=10$) kèm điểm số. & Must & UC01 \\
+FR02 & Nhận truy vấn ảnh (PNG/JPG), trả về các màn hình tương tự. & Must & UC02 \\
+FR03 & Cho phép chọn phương pháp tìm kiếm: BM25, CLIP hoặc Hybrid. & Should & UC01 \\
+FR04 & Lọc kết quả theo danh mục ứng dụng hoặc theo ứng dụng. & Should & UC03 \\
+FR05 & Hiển thị chi tiết màn hình: ảnh, mô tả, văn bản giao diện, thống kê thành phần. & Must & UC04 \\
+FR06 & Trợ lý hội thoại nhiều lượt, tự gọi công cụ tìm kiếm; chấp nhận câu hỏi tiếng Việt và chuyển thành truy vấn tiếng Anh. & Must & UC05 \\
+FR07 & Trợ lý trả lời câu hỏi về các màn hình đã truy hồi, hiểu tham chiếu theo thứ tự trong kết quả. & Must & UC05 \\
+FR08 & Trợ lý so sánh 2--3 màn hình. & Could & UC06 \\
+FR09 & Bổ sung màn hình mới vào chỉ mục mà không xây dựng lại toàn bộ. & Could & UC07 \\
+FR10 & Chạy bộ đánh giá chuẩn, xuất bảng chỉ số và biểu đồ. & Should & UC08 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Yêu cầu phi chức năng}
+
+Mỗi yêu cầu phi chức năng đi kèm một chỉ số hoặc cách kiểm chứng cụ thể (Bảng~\ref{tab:nfr}) để có thể đánh giá khách quan khi nghiệm thu.
+
+\begin{table}[H]
+\centering
+\caption{Yêu cầu phi chức năng.}
+\label{tab:nfr}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.4cm}X>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} & \textbf{Kiểm chứng} \\
+\midrule
+NFR01 & Hiệu năng & Thời gian truy hồi (không tính LLM) dưới 1 giây/truy vấn trên kho 22.417 màn hình. & Đo trung bình trong bộ đánh giá. \\
+NFR02 & Hiệu năng & Trợ lý phản hồi dưới 10 giây/lượt trong điều kiện mạng bình thường. & Đo trên bộ câu hỏi mẫu. \\
+NFR03 & Tài nguyên & Chạy được trên một máy có GPU phổ thông 12\,GB; vẫn hoạt động được trên CPU. & Thử nghiệm trên RTX 3060. \\
+NFR04 & Khả năng mở rộng & Hỗ trợ chỉ mục xấp xỉ (HNSW) khi kho dữ liệu lớn. & So sánh Flat và HNSW. \\
+NFR05 & Khả năng giải thích & Hiển thị điểm số và thứ hạng theo từng phương pháp cho mỗi kết quả. & Kiểm tra giao diện. \\
+NFR06 & Tính bám sát dữ liệu & Trợ lý chỉ trả lời dựa trên dữ liệu truy hồi; nêu rõ khi không tìm thấy. & Đánh giá trên bộ câu hỏi mẫu. \\
+NFR07 & Khả năng tái lập & Cố định hạt giống ngẫu nhiên, ghim phiên bản thư viện và phiên bản dữ liệu; tham số tập trung trong một tệp cấu hình. & Chạy lại cho cùng kết quả. \\
+NFR08 & Bảo mật & Khoá API lưu trong biến môi trường, không đưa vào mã nguồn. & Rà soát kho mã. \\
+NFR09 & Khả năng bảo trì & Mã nguồn mô-đun hoá, có kiểm thử đơn vị và tài liệu. & Bộ kiểm thử tự động. \\
+NFR10 & Khả dụng & Giao diện web, người dùng không cần cài đặt. & Kiểm tra trên trình duyệt. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phạm vi và giả định}
+
+\paragraph{Trong phạm vi.} Ảnh chụp màn hình ứng dụng Android trong tập RICO-Screen2Words; truy vấn văn bản (tiếng Anh, hoặc tiếng Việt thông qua trợ lý) và truy vấn ảnh; sử dụng mô hình tiền huấn luyện ở chế độ zero-shot.
+
+\paragraph{Ngoài phạm vi.} Đề bài cho phép lựa chọn đối tượng tìm kiếm (văn bản, khuôn mặt hoặc ảnh toàn thân). Đề tài tập trung vào ảnh giao diện với truy vấn văn bản và truy vấn ảnh; không xử lý nhận dạng khuôn mặt hay tái nhận dạng người. Lựa chọn này giúp tránh các vấn đề về quyền riêng tư dữ liệu sinh trắc học và phù hợp với định hướng kỹ thuật phần mềm của đề tài. Hệ thống cũng không tinh chỉnh mô hình và không hỗ trợ giao diện iOS hoặc web.
+
+\paragraph{Giả định.} Truy vấn văn bản trong đánh giá là các câu tóm tắt ngắn do con người viết, gần với cách người dùng mô tả một màn hình. Mỗi truy vấn chỉ có một màn hình đúng là màn hình gốc của câu tóm tắt. Giả định này khắt khe hơn thực tế vì có thể có nhiều màn hình tương tự cùng phù hợp.
+
+\section{Quy trình phát triển}
+
+Dự án được thực hiện theo hướng lặp và tăng dần, chia thành bốn giai đoạn ngắn tương tự các sprint trong Scrum (Bảng~\ref{tab:phases}). Mỗi giai đoạn có đặc tả công việc, tiêu chí nghiệm thu rõ ràng (tương đương \emph{Definition of Done}) và kết thúc bằng một lần kiểm tra độc lập cùng một phiên bản được lưu trên hệ thống quản lý mã nguồn Git.
+
+\begin{table}[H]
+\centering
+\caption{Các giai đoạn phát triển.}
+\label{tab:phases}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Phạm vi} & \textbf{Tiêu chí nghiệm thu chính} \\
+\midrule
+1. Dữ liệu & Thu thập, tiền xử lý, cơ sở dữ liệu, phân tích khám phá. & Số bản ghi khớp dữ liệu gốc; pipeline chạy lại không lỗi; kiểm thử đạt. \\
+2. Truy hồi & Embedding, chỉ mục, tìm kiếm lai, đánh giá, phân cụm. & Bảng so sánh đầy đủ các phương pháp; truy vấn mẫu cho kết quả hợp lý. \\
+3. Ứng dụng & Giao diện web, trợ lý hội thoại. & Chạy được kịch bản demo UC01--UC06. \\
+4. Tài liệu & Báo cáo kỹ thuật, slide trình bày. & Báo cáo biên dịch được; slide bao phủ đủ nội dung đề bài. \\
+\bottomrule
+\end{tabularx}
+\end{table}

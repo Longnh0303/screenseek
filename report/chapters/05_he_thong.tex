@@ -1,0 +1,113 @@
+\chapter{Xây dựng hệ thống tìm kiếm và trợ lý hội thoại}
+\label{chap:system}
+
+\section{Kiến trúc hệ thống}
+
+Hình~\ref{fig:arch} trình bày kiến trúc trực tuyến của \sys{}. Giao diện web (Gradio) là điểm tương tác duy nhất của người dùng và chuyển yêu cầu tới hai thành phần: bộ máy tìm kiếm (\code{SearchEngine}) cho các tab tìm kiếm trực tiếp, và trợ lý hội thoại (\code{Assistant}) cho tab hỏi đáp. Trợ lý không truy cập dữ liệu trực tiếp mà gọi bộ máy tìm kiếm thông qua các công cụ (\emph{tools}). Nhờ vậy, mọi thông tin trong câu trả lời đều đi qua cùng một lớp truy hồi đã được đánh giá ở Chương~\ref{chap:exp}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw,thick,rounded corners,align=center,font=\small,minimum height=0.9cm,minimum width=2.6cm,fill=#1},
+  box/.default=white,
+  db/.style={cylinder,shape border rotate=90,aspect=0.2,draw,thick,align=center,font=\scriptsize,minimum height=1.0cm,minimum width=1.7cm,fill=#1},
+  arr/.style={-{Stealth},thick}]
+  \node[box=gray!10] (user) at (0,0) {Người dùng};
+  \node[box=blue!10,minimum height=2.8cm,minimum width=2.8cm] (ui) at (3.4,0) {Giao diện Gradio\\[2pt]\scriptsize Tìm bằng văn bản\\\scriptsize Tìm bằng ảnh\\\scriptsize Trợ lý\\\scriptsize Giới thiệu};
+  \node[box=orange!15] (asst) at (7.6,1.6) {Assistant\\\scriptsize function calling};
+  \node[box=green!12] (se) at (7.6,-1.6) {SearchEngine\\\scriptsize BM25 · CLIP L-14 · Fusion};
+  \node[box=gray!10] (llm) at (13.2,1.6) {GPT-4o-mini\\\scriptsize OpenAI API};
+  \node[db=orange!15] (f) at (13.2,-0.5) {FAISS};
+  \node[db=green!12]  (b) at (13.2,-1.9) {BM25};
+  \node[db=blue!10]   (s) at (13.2,-3.3) {SQLite};
+  \draw[arr,<->] (user) -- (ui);
+  \draw[arr] ([yshift=0.7cm]ui.east) -- (asst.west);
+  \draw[arr] ([yshift=-0.7cm]ui.east) -- (se.west);
+  \draw[arr,<->] (asst) -- node[above,font=\scriptsize]{messages + tools} (llm);
+  \draw[arr] (asst) -- node[right,font=\scriptsize,align=left]{search\_screens · get\_screen\_detail\\compare\_screens · \ldots} (se);
+  \draw[arr] (se.east) -- (f.west);
+  \draw[arr] (se.east) -- (b.west);
+  \draw[arr] (se.east) -- (s.west);
+\end{tikzpicture}}
+\caption{Kiến trúc trực tuyến của hệ thống \sys{}.}
+\label{fig:arch}
+\end{figure}
+
+\section{Bộ máy tìm kiếm}
+
+Lớp \code{SearchEngine} được khởi tạo một lần khi ứng dụng khởi động. Lớp này nạp mô hình CLIP ViT-L/14, chỉ mục FAISS, chỉ mục BM25 và kết nối SQLite, rồi chạy một truy vấn khởi động (\emph{warm-up}) để loại bỏ độ trễ của lần gọi đầu tiên. Lớp cung cấp hai giao diện lập trình chính:
+\begin{itemize}
+  \item \code{search\_text(query, k, mode, category, app)}: mã hoá truy vấn bằng bộ mã hoá văn bản CLIP và bộ tách từ BM25, lấy top-100 của mỗi phương pháp, rồi kết hợp theo chế độ \code{hybrid} (có trọng số, $\alpha = 0{,}6$), \code{rrf}, \code{bm25} hoặc \code{clip};
+  \item \code{search\_image(image, k, \ldots)}: mã hoá ảnh truy vấn (sau khi đệm vuông) và tìm láng giềng gần nhất trong FAISS.
+\end{itemize}
+Khi có điều kiện lọc theo danh mục hoặc ứng dụng, hệ thống lấy dư 500 kết quả rồi lọc theo siêu dữ liệu trong SQLite, đảm bảo vẫn đủ $k$ kết quả sau khi lọc. Mỗi kết quả trả về gồm \code{screen\_id}, điểm và thứ hạng tổng hợp, \emph{thứ hạng và điểm riêng của từng phương pháp} (phục vụ khả năng giải thích, NFR05), câu tóm tắt, ứng dụng, danh mục, cụm và đường dẫn ảnh.
+
+\section{Giao diện người dùng}
+
+Ứng dụng web gồm bốn tab:
+\begin{itemize}
+  \item \textbf{Tìm bằng văn bản}: ô truy vấn, chọn chế độ tìm kiếm, số kết quả, bộ lọc danh mục và ứng dụng. Kết quả hiển thị dạng lưới ảnh; nhấn vào một ảnh để mở bảng chi tiết (UC04).
+  \item \textbf{Tìm bằng ảnh}: tải ảnh lên hoặc chọn ảnh ví dụ, hiển thị các màn hình tương tự.
+  \item \textbf{Trợ lý}: khung hội thoại hỗ trợ văn bản kèm ảnh, cùng lưới ảnh các màn hình được nhắc tới trong lượt trả lời gần nhất.
+  \item \textbf{Giới thiệu}: mô tả hệ thống và bảng kết quả đánh giá chính.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\figOrTodo[\linewidth]{ui_text_search.png}
+\caption{Tab tìm kiếm bằng văn bản với truy vấn ``login screen with google button'' và bảng chi tiết kết quả.}
+\label{fig:ui-text}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\figOrTodo[\linewidth]{ui_image_search.png}
+\caption{Tab tìm kiếm bằng ảnh.}
+\label{fig:ui-image}
+\end{figure}
+
+\section{Trợ lý hội thoại}
+
+\subsection{Thiết kế công cụ}
+
+Trợ lý sử dụng GPT-4o-mini với cơ chế gọi hàm của OpenAI: mô hình nhận danh sách công cụ kèm lược đồ JSON và tự quyết định gọi công cụ nào, với tham số gì (Bảng~\ref{tab:tools}). Tham số được ràng buộc chặt (ví dụ $1 \le k \le 10$, danh mục phải hợp lệ) và được kiểm tra lại phía máy chủ trước khi thực thi.
+
+\begin{table}[H]
+\centering
+\caption{Các công cụ cung cấp cho trợ lý hội thoại.}
+\label{tab:tools}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily}lX@{}}
+\toprule
+\textbf{\normalfont Công cụ} & \textbf{Chức năng} \\
+\midrule
+search\_screens(query, k, mode, category, app) & Tìm màn hình bằng văn bản; \code{query} là mô tả ngắn bằng tiếng Anh do trợ lý tự viết từ câu hỏi của người dùng. \\
+search\_by\_image(k) & Tìm màn hình tương tự ảnh người dùng gửi trong phiên. \\
+get\_screen\_detail(screen\_id) & Trả về câu tóm tắt, ứng dụng, danh mục, cụm, văn bản giao diện và thống kê thành phần. \\
+compare\_screens(screen\_ids) & Trả về dữ liệu song song của 2--3 màn hình để trợ lý so sánh. \\
+list\_categories() & Danh sách danh mục hợp lệ kèm số lượng màn hình. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Luồng xử lý một lượt hội thoại}
+
+Mỗi lượt hội thoại diễn ra theo vòng lặp sau, tối đa 4 vòng gọi công cụ:
+\begin{enumerate}
+  \item Hệ thống gửi cho mô hình: lời nhắc hệ thống, lịch sử hội thoại, danh sách kết quả gần nhất và tin nhắn mới (kèm ảnh thu nhỏ nếu có).
+  \item Nếu mô hình yêu cầu gọi công cụ, hệ thống kiểm tra tham số, thực thi qua \code{SearchEngine} và gửi kết quả (dạng JSON, đánh số thứ tự $1..k$) trở lại mô hình.
+  \item Khi mô hình trả về câu trả lời văn bản, hệ thống hiển thị câu trả lời cùng lưới ảnh các màn hình liên quan, rồi cập nhật danh sách kết quả gần nhất của phiên.
+\end{enumerate}
+Danh sách kết quả gần nhất cho phép trợ lý hiểu các tham chiếu theo thứ tự như ``màn hình thứ 2'' hay ``so sánh cái đầu và cái cuối'' (FR07) mà người dùng không cần nhớ mã màn hình.
+
+\begin{figure}[H]
+\centering
+\figOrTodo[\linewidth]{ui_chatbot.png}
+\caption{Hội thoại nhiều lượt với trợ lý: tìm kiếm bằng tiếng Việt, hỏi chi tiết và so sánh.}
+\label{fig:ui-chat}
+\end{figure}
+
+\subsection{Đảm bảo tính bám sát dữ liệu}
+
+Để hạn chế hiện tượng ``ảo giác'' của mô hình ngôn ngữ (NFR06), lời nhắc hệ thống yêu cầu trợ lý: (i) chỉ trả lời dựa trên kết quả công cụ; (ii) không suy diễn thành phần không có trong dữ liệu; (iii) trích dẫn màn hình dưới dạng [\#screen\_id]; (iv) nói rõ khi không tìm thấy kết quả phù hợp và gợi ý cách diễn đạt lại. Vì dữ liệu và chỉ mục dùng tiếng Anh, trợ lý được hướng dẫn chuyển ý định của người dùng thành truy vấn tiếng Anh ngắn gọn theo phong cách câu tóm tắt màn hình. Cách này vừa hỗ trợ người dùng Việt Nam, vừa đưa truy vấn về gần phân bố của dữ liệu. Mọi lượt hội thoại được ghi nhật ký (công cụ, tham số, độ trễ, số token) để phục vụ đánh giá ở Mục~\ref{sec:chatbot-eval}.

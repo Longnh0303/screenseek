@@ -1,0 +1,109 @@
+\chapter{Tổ chức dữ liệu và phương pháp truy hồi}
+\label{chap:storage}
+
+\section{Kiến trúc lưu trữ tổng thể}
+
+Hệ thống sử dụng ba kho lưu trữ chuyên biệt, mỗi kho tối ưu cho một kiểu truy cập (Hình~\ref{fig:storage}):
+\begin{itemize}
+  \item \textbf{SQLite} lưu siêu dữ liệu có cấu trúc và phục vụ truy vấn theo khoá, lọc theo danh mục hoặc ứng dụng;
+  \item \textbf{FAISS}~\cite{johnson2019faiss} lưu embedding ảnh và phục vụ tìm kiếm láng giềng gần nhất;
+  \item \textbf{Chỉ mục BM25} lưu biểu diễn từ vựng của văn bản giao diện và phục vụ tìm kiếm theo từ khoá.
+\end{itemize}
+Ba kho được liên kết qua khoá chung \code{screen\_id}. Chỉ mục FAISS lưu kèm một mảng ánh xạ từ vị trí vector sang \code{screen\_id}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.6cm and 1.0cm,
+  box/.style={draw,thick,rounded corners,align=center,font=\small,minimum height=0.9cm,fill=#1},
+  box/.default=white,
+  db/.style={cylinder,shape border rotate=90,aspect=0.2,draw,thick,align=center,font=\small,minimum height=1.2cm,minimum width=2.2cm,fill=#1},
+  arr/.style={-{Stealth},thick}
+]
+  \node[box=gray!10] (hf)  at (0,0)     {Hugging Face\\RICO-Screen2Words};
+  \node[box]         (pre) at (3.6,0)   {Tiền xử lý\\(Thuật toán~\ref{alg:vh})};
+  \node[box=orange!15] (clip) at (7.2,2.1)  {CLIP\\image encoder};
+  \node[box=green!12]  (tok)  at (7.2,-2.1) {Tokenizer\\BM25};
+  \node[db=orange!15] (faiss) at (10.8,2.1)  {FAISS\\(vector)};
+  \node[db=blue!10]   (sql)   at (10.8,0)    {SQLite\\(siêu dữ liệu)};
+  \node[db=green!12]  (bm)    at (10.8,-2.1) {BM25\\(chỉ mục đảo)};
+  \draw[arr] (hf) -- (pre);
+  \draw[arr] (pre.north) |- node[above,pos=0.75,font=\scriptsize]{ảnh} (clip.west);
+  \draw[arr] (pre.south) |- node[below,pos=0.75,font=\scriptsize]{ui\_text} (tok.west);
+  \draw[arr] (pre) -- node[above,font=\scriptsize]{siêu dữ liệu} (sql);
+  \draw[arr] (clip) -- (faiss);
+  \draw[arr] (tok) -- (bm);
+  \draw[dashed,gray,thick] (faiss.south) -- node[right,font=\scriptsize,text=black]{screen\_id} (sql.north);
+  \draw[dashed,gray,thick] (sql.south) -- node[right,font=\scriptsize,text=black]{screen\_id} (bm.north);
+\end{tikzpicture}
+\caption{Pipeline xây dựng chỉ mục và tổ chức lưu trữ (giai đoạn ngoại tuyến).}
+\label{fig:storage}
+\end{figure}
+
+\section{Lược đồ cơ sở dữ liệu quan hệ}
+
+Toàn bộ siêu dữ liệu được tổ chức trong một bảng phẳng \code{screens} (Bảng~\ref{tab:schema}). Thiết kế phi chuẩn hoá này phù hợp vì dữ liệu chủ yếu được đọc, một màn hình được lấy ra cùng toàn bộ thuộc tính trong một truy vấn, và quy mô dữ liệu nhỏ. Bảng có chỉ mục phụ trên các cột \code{split} và \code{app\_package} để tăng tốc thao tác lọc.
+
+\begin{table}[H]
+\centering
+\caption{Lược đồ bảng \code{screens}.}
+\label{tab:schema}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily}l l X@{}}
+\toprule
+\textbf{\normalfont Cột} & \textbf{Kiểu} & \textbf{Ý nghĩa} \\
+\midrule
+\underline{screen\_id} & INTEGER & Khoá chính, định danh màn hình RICO. \\
+split & TEXT & Tập dữ liệu: train / val / test. \\
+app\_package, play\_store\_name & TEXT & Gói và tên ứng dụng. \\
+category & TEXT & Danh mục ứng dụng trên Google Play. \\
+captions\_json, caption\_main & TEXT & 5 câu tóm tắt (JSON) và câu tóm tắt đại diện. \\
+ui\_text & TEXT & Văn bản giao diện (Thuật toán~\ref{alg:vh}). \\
+components\_json, n\_components & TEXT, INT & Thống kê thành phần theo loại và tổng số. \\
+image\_path, semantic\_image\_path & TEXT & Đường dẫn ảnh chụp và ảnh ngữ nghĩa. \\
+width, height & INTEGER & Kích thước ảnh gốc. \\
+cluster\_id & INTEGER & Cụm K-means (Mục~\ref{sec:clustering}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Truy hồi từ vựng với BM25}
+
+Văn bản chỉ mục của mỗi màn hình gồm \code{ui\_text} nối với tên ứng dụng. Văn bản được chuẩn hoá thành chữ thường, tách từ theo biểu thức chính quy \code{[a-z0-9]+}, rồi loại từ dừng và từ một ký tự. Điểm BM25~\cite{robertson2009bm25} giữa truy vấn $q$ và màn hình $d$ được tính theo công thức:
+\begin{equation}
+  s_{\text{BM25}}(q,d) = \sum_{t \in q} \mathrm{IDF}(t) \cdot
+  \frac{f(t,d)\,(k_1+1)}{f(t,d) + k_1\left(1 - b + b\,\frac{|d|}{\mathrm{avgdl}}\right)},
+\end{equation}
+với $f(t,d)$ là tần suất từ $t$ trong $d$, $|d|$ là độ dài văn bản, $\mathrm{avgdl}$ là độ dài trung bình, và $k_1 = 1{,}5$, $b = 0{,}75$.
+
+\section{Truy hồi ngữ nghĩa thị giác với CLIP}
+
+CLIP~\cite{radford2021clip} gồm bộ mã hoá ảnh $f_I$ và bộ mã hoá văn bản $f_T$ được huấn luyện tương phản để ánh xạ vào cùng một không gian $\mathbb{R}^{D}$. Sau khi chuẩn hoá L2, điểm liên quan là độ tương đồng cosin:
+\begin{equation}
+  s_{\text{CLIP}}(q,d) = \frac{f_T(q)^{\top} f_I(I_d)}{\lVert f_T(q)\rVert \, \lVert f_I(I_d)\rVert}.
+\end{equation}
+Với truy vấn ảnh, $f_T(q)$ được thay bằng $f_I(q^{\text{img}})$.
+
+\paragraph{Tiền xử lý ảnh giao diện.} Bộ tiền xử lý mặc định của CLIP thu nhỏ cạnh ngắn rồi \emph{cắt vuông ở giữa} (\emph{center-crop}). Với ảnh màn hình dọc tỉ lệ 9:16, thao tác này loại bỏ khoảng 44\% diện tích ảnh, đúng ở vùng thanh tiêu đề phía trên và thanh điều hướng phía dưới, vốn mang nhiều thông tin nhận diện màn hình. Vì vậy, hệ thống \emph{đệm} (\emph{pad}) ảnh thành hình vuông bằng nền trắng trước khi thu nhỏ để giữ toàn bộ nội dung. Ảnh hưởng của lựa chọn này được kiểm chứng trong Chương~\ref{chap:exp}.
+
+\paragraph{Mô hình.} Hai mô hình OpenCLIP huấn luyện trên LAION-2B~\cite{cherti2023openclip,schuhmann2022laion} được đánh giá: ViT-B/32 ($D = 512$) và ViT-L/14 ($D = 768$). Dựa trên kết quả trên tập val, hệ thống sử dụng ViT-L/14 cho cả truy vấn văn bản và truy vấn ảnh.
+
+\section{Chỉ mục vector}
+
+Với quy mô 22.417 vector, chỉ mục chính xác \code{IndexFlatIP} của FAISS (tích vô hướng, tương đương cosin khi vector đã chuẩn hoá) cho thời gian tìm kiếm chỉ vài mili-giây. Để đáp ứng yêu cầu mở rộng (NFR04), hệ thống so sánh thêm chỉ mục xấp xỉ HNSW~\cite{malkov2018hnsw} (tham số $M = 32$, efSearch $= 128$) theo ba tiêu chí: độ phủ so với chỉ mục chính xác, thời gian truy vấn và dung lượng bộ nhớ. Kết quả được trình bày ở Bảng~\ref{tab:cost}.
+
+\section{Kết hợp lai}
+
+\paragraph{Reciprocal Rank Fusion.} Mỗi phương pháp $m \in \{\text{BM25}, \text{CLIP}\}$ trả về top-100 kết quả; điểm kết hợp~\cite{cormack2009rrf} là:
+\begin{equation}
+  s_{\text{RRF}}(d) = \sum_{m} \frac{1}{k + r_m(d)}, \qquad k = 60,
+  \label{eq:rrf}
+\end{equation}
+với $r_m(d)$ là thứ hạng của $d$ theo phương pháp $m$ (bằng $\infty$ nếu $d$ không có trong top-100). RRF chỉ sử dụng thứ hạng nên không cần chuẩn hoá điểm vốn có thang đo khác nhau giữa BM25 và cosin, và không có tham số cần tinh chỉnh.
+
+\paragraph{Kết hợp có trọng số.} Để so sánh, hệ thống cài đặt thêm phép kết hợp tuyến tính sau khi chuẩn hoá min--max điểm số trên top-100:
+\begin{equation}
+  s_{\alpha}(d) = \alpha \, \hat{s}_{\text{CLIP}}(d) + (1-\alpha)\, \hat{s}_{\text{BM25}}(d), \qquad \alpha \in [0,1],
+  \label{eq:weighted}
+\end{equation}
+trong đó $\alpha$ được chọn trên tập val bằng tìm kiếm lưới với bước 0,1. Giá trị tối ưu tìm được là $\alpha = 0{,}6$, và đây cũng là chế độ ``Hybrid'' mặc định của hệ thống.

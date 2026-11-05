@@ -1,0 +1,32 @@
+\chapter{Kết luận và hướng phát triển}
+\label{chap:conclusion}
+
+\section{Kết luận}
+Đề tài đã thiết kế và xây dựng \sys{}, hệ thống truy hồi màn hình giao diện di động bằng văn bản và bằng ảnh, tích hợp trợ lý hội thoại dựa trên LLM. Các câu hỏi nghiên cứu được trả lời như sau:
+\begin{description}[leftmargin=1.2cm,style=nextline]
+  \item[RQ1] CLIP chưa tinh chỉnh hữu ích cho ảnh giao diện nhưng phụ thuộc mạnh vào kích thước mô hình: ViT-B/32 thua BM25, còn ViT-L/14 vượt BM25 9,1 điểm Recall@10. Đệm vuông tốt hơn cắt giữa đối với ảnh màn hình dọc.
+  \item[RQ2] Kết hợp lai cải thiện so với từng phương pháp đơn lẻ. Kết hợp có trọng số ($\alpha = 0{,}6$) tốt hơn RRF (Recall@10 0,385 so với 0,358), vì hai nguồn tín hiệu có độ mạnh chênh lệch. Tín hiệu thị giác đặc biệt quan trọng với các màn hình ít hoặc không có chữ.
+  \item[RQ3] Phân cụm K-means trên embedding ảnh phát hiện được các nhóm chức năng nhận diện được (đăng nhập, bản đồ, mua sắm, hộp thoại), dù ranh giới giữa các cụm không rõ ràng (silhouette thấp).
+  \item[RQ4] Trên bộ 20 kịch bản, trợ lý GPT-4o-mini với cơ chế gọi hàm chọn đúng công cụ ở 26/26 lượt, hiểu tham chiếu theo thứ tự và trả lời bám sát dữ liệu, với độ trễ p95 khoảng 6\,giây và chi phí không đáng kể. Kết quả cần được kiểm chứng thêm với người dùng thật.
+\end{description}
+
+\section{Hạn chế}
+\begin{itemize}
+  \item Đánh giá giả định mỗi truy vấn chỉ có một màn hình đúng, trong khi thực tế có thể có nhiều màn hình tương tự cùng phù hợp; các chỉ số vì vậy là cận dưới của chất lượng thực tế.
+  \item Mô hình CLIP được dùng ở chế độ zero-shot, chưa được tinh chỉnh trên ảnh giao diện.
+  \item Dữ liệu chỉ gồm ứng dụng Android, được thu thập từ khoảng năm 2017, nên phong cách thiết kế có thể đã cũ so với hiện nay.
+  \item Truy hồi từ ảnh khung (wireframe) sang ảnh chụp thật gần như thất bại do khác biệt miền dữ liệu.
+  \item Phân cụm có hệ số silhouette thấp; một số chủ đề (đăng nhập) bị tách thành nhiều cụm.
+  \item Kết hợp RRF không cải thiện đều ở mọi danh mục ứng dụng; trọng số kết hợp đang cố định cho mọi truy vấn.
+  \item Trợ lý mới được đánh giá trên bộ kiểm thử nhỏ tự soạn; chưa có nghiên cứu người dùng. Trợ lý phụ thuộc vào API bên ngoài (chi phí, độ trễ mạng, quyền riêng tư khi gửi ảnh).
+  \item Bộ lọc siêu dữ liệu áp dụng sau truy hồi, nên có thể trả về ít hơn $k$ kết quả khi điều kiện lọc rất hẹp.
+\end{itemize}
+
+\section{Hướng phát triển}
+\begin{itemize}
+  \item Tinh chỉnh CLIP bằng học tương phản trên các cặp màn hình--câu tóm tắt của tập train (15.743 màn hình, 78.715 câu), và huấn luyện bộ mã hoá riêng cho ảnh khung.
+  \item Trọng số kết hợp thích nghi theo truy vấn, ví dụ dựa trên độ dài truy vấn hoặc lượng chữ trên màn hình.
+  \item Bổ sung tín hiệu bố cục (vị trí và kích thước thành phần) vào biểu diễn màn hình.
+  \item Mở rộng sang giao diện web và iOS; hỗ trợ truy vấn bằng bản phác thảo tay.
+  \item Sinh mã giao diện khung từ màn hình tham chiếu, hỗ trợ trực tiếp quy trình phát triển.
+\end{itemize}

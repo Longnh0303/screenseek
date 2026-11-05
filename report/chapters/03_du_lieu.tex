@@ -1,0 +1,159 @@
+\chapter{Nguồn dữ liệu và phương thức thu thập}
+\label{chap:data}
+
+\section{Nguồn dữ liệu}
+
+Đề tài sử dụng tập dữ liệu công khai \textbf{RICO-Screen2Words}, kết hợp từ hai nguồn:
+\begin{itemize}
+  \item \textbf{RICO}~\cite{deka2017rico}: kho dữ liệu giao diện ứng dụng Android gồm hơn 72.000 màn hình từ hơn 9.700 ứng dụng miễn phí trên Google Play. Dữ liệu được thu thập bằng cách kết hợp người thao tác thật và công cụ khám phá tự động. Mỗi màn hình có ảnh chụp, cây giao diện (\emph{view hierarchy}) và ảnh ngữ nghĩa (\emph{semantic screenshot}), trong đó các thành phần được tô màu theo loại.
+  \item \textbf{Screen2Words}~\cite{wang2021screen2words}: tập con của RICO, đã loại các màn hình có cây giao diện thiếu hoặc sai. Mỗi màn hình có 5 câu tóm tắt ngắn bằng tiếng Anh do người gán nhãn chuyên nghiệp viết, mô tả mục đích và nội dung chính của màn hình.
+\end{itemize}
+
+Đây là lựa chọn phù hợp cho bài toán vì ba lý do. Thứ nhất, các câu tóm tắt do con người viết đóng vai trò truy vấn tự nhiên kèm sẵn đáp án, cho phép đánh giá định lượng mà không cần gán nhãn thêm. Thứ hai, cây giao diện cung cấp văn bản cấu trúc chính xác mà không cần nhận dạng ký tự quang học (OCR). Thứ ba, dữ liệu đa dạng về loại ứng dụng và được phát hành theo giấy phép CC-BY-4.0, cho phép sử dụng cho mục đích học thuật.
+
+\section{Phương thức thu thập}
+
+Dữ liệu được tải từ kho Hugging Face \code{rootsautomation/RICO-Screen2Words} (kho này hiện chuyển hướng tới \code{bevaya/RICO-Screen2Words}) bằng thư viện \code{datasets}. Để đảm bảo khả năng tái lập (NFR07), phiên bản dữ liệu được ghim tại revision \code{fcd10c2}. Tổng dung lượng tải về khoảng 2,5\,GB ở định dạng Parquet.
+
+Quy trình thu thập gồm hai bước:
+\begin{enumerate}
+  \item \textbf{Khảo sát cấu trúc}: đọc ở chế độ luồng (\emph{streaming}) một số bản ghi của mỗi tập để xác định chính xác tên trường, kiểu dữ liệu và cấu trúc cây giao diện trước khi tải toàn bộ. Bước này giúp phát hiện sớm rủi ro, ví dụ một số phiên bản của tập dữ liệu không kèm cây giao diện.
+  \item \textbf{Tải và chuẩn hoá}: tải toàn bộ ba tập, lưu ảnh ra đĩa, trích xuất văn bản và thành phần từ cây giao diện, rồi ghi vào cơ sở dữ liệu SQLite.
+\end{enumerate}
+
+Bảng~\ref{tab:fields} liệt kê các trường của tập dữ liệu và cách hệ thống sử dụng chúng.
+
+\begin{table}[H]
+\centering
+\caption{Các trường dữ liệu trong RICO-Screen2Words và mục đích sử dụng.}
+\label{tab:fields}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily}l l X@{}}
+\toprule
+\textbf{\normalfont Trường} & \textbf{Kiểu} & \textbf{Mô tả / mục đích sử dụng} \\
+\midrule
+screenId & int64 & Định danh màn hình, dùng làm khoá chính. \\
+captions & list[str] & 5 câu tóm tắt; dùng làm truy vấn đánh giá và hiển thị. \\
+image & JPEG & Ảnh chụp màn hình (1080$\times$1920 hoặc 540$\times$960); đầu vào CLIP. \\
+image\_semantic & PNG & Ảnh ngữ nghĩa trừu tượng; dùng làm truy vấn ảnh trong đánh giá. \\
+view\_hierarchy & JSON & Cây giao diện; nguồn trích xuất văn bản và thành phần. \\
+app\_package\_name & str & Tên gói ứng dụng; dùng để lọc. \\
+play\_store\_name & str & Tên ứng dụng trên Google Play; bổ sung vào văn bản chỉ mục. \\
+category & str & Danh mục ứng dụng; dùng để lọc và phân tích kết quả. \\
+average\_rating, \ldots & số & Thống kê cửa hàng ứng dụng; lưu làm siêu dữ liệu, không dùng cho truy hồi. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tiền xử lý dữ liệu}
+
+\subsection{Xử lý ảnh}
+Ảnh chụp màn hình được thu nhỏ sao cho cạnh dài bằng 1024 điểm ảnh, giữ nguyên tỉ lệ khung hình, và lưu ở định dạng JPEG chất lượng 90. Kích thước này đủ lớn để hiển thị trên giao diện và lớn hơn nhiều so với đầu vào của CLIP (224 hoặc 336 điểm ảnh). Nhờ vậy tổng dung lượng giảm đáng kể so với ảnh gốc. Ảnh ngữ nghĩa được giữ nguyên kích thước và định dạng PNG.
+
+\subsection{Trích xuất văn bản và thành phần từ cây giao diện}
+
+Cây giao diện của mỗi màn hình là một đối tượng JSON. Gốc cây nằm tại \code{activity.root}, mỗi nút có các thuộc tính quan trọng: \code{class} (lớp Android, ví dụ \code{android.widget.Button}), \code{ancestors} (chuỗi lớp cha), \code{text}, \code{content-desc} (mô tả cho trình đọc màn hình), \code{visible-to-user} và \code{children}. Thuật toán~\ref{alg:vh} duyệt đệ quy cây để tạo hai đặc trưng:
+\begin{itemize}
+  \item \code{ui\_text}: chuỗi các đoạn văn bản hiển thị trên màn hình, đã loại trùng và nối bằng ký hiệu ``\code{ | }'';
+  \item \code{components}: bảng đếm số lượng thành phần theo loại đã được đơn giản hoá (Button, TextView, EditText, ImageView, \ldots).
+\end{itemize}
+
+\begin{algorithm}[H]
+\caption{Trích xuất văn bản và thành phần từ cây giao diện}
+\label{alg:vh}
+\KwIn{Cây giao diện JSON $V$; độ dài tối đa $L = 2000$}
+\KwOut{Chuỗi \textit{ui\_text}; bảng đếm \textit{components}}
+$texts \leftarrow [\,]$; $comp \leftarrow$ bảng đếm rỗng\;
+\SetKwFunction{Visit}{Visit}
+\SetKwProg{Fn}{Hàm}{:}{}
+\Fn{\Visit{$n$}}{
+  \If{$n$ rỗng \textbf{or} $n.\text{visible-to-user} = \text{false}$}{\Return}
+  $c \leftarrow$ \textsc{MapClass}($n.\text{class}$, $n.\text{ancestors}$)\tcp*{Button, TextView, Layout, \ldots}
+  $comp[c] \leftarrow comp[c] + 1$\;
+  \ForEach{$s \in \{n.\text{text}\} \cup n.\text{content-desc}$}{
+    $s \leftarrow$ \textsc{Strip}($s$)\;
+    \lIf{$s \neq \varnothing$ \textbf{and} $s \notin texts$}{thêm $s$ vào $texts$}
+  }
+  \lForEach{$m \in n.\text{children}$}{\Visit{$m$}}
+}
+\Visit{$V.\text{activity.root}$}\;
+\textit{ui\_text} $\leftarrow$ \textsc{Truncate}(\textsc{Join}($texts$, ``\,|\,''), $L$)\;
+\Return{\textit{ui\_text}, $comp$}\;
+\end{algorithm}
+
+Hàm \textsc{MapClass} ánh xạ hàng trăm lớp Android, kể cả lớp tuỳ biến của từng ứng dụng, về 14 loại thành phần chuẩn. Hàm dựa trên tên lớp và chuỗi lớp cha: ví dụ một lớp tuỳ biến \code{com.app.FancyButton} kế thừa \code{android.widget.Button} vẫn được nhận diện là Button. Các lớp bố cục (\code{LinearLayout}, \code{FrameLayout}, \code{ConstraintLayout}, \ldots) được gom vào loại \emph{Layout}. Thuật toán được thiết kế để chịu lỗi: JSON hỏng hoặc thiếu trường sẽ cho kết quả rỗng và được ghi nhận vào bộ đếm cảnh báo thay vì làm dừng pipeline. Trên toàn bộ 22.417 màn hình, không có bản ghi nào bị lỗi phân tích cú pháp.
+
+\subsection{Tính lặp lại của pipeline}
+Pipeline được thiết kế \emph{idempotent}: chạy lại sẽ bỏ qua các ảnh đã tồn tại và cập nhật (\emph{upsert}) các bản ghi trong cơ sở dữ liệu. Lần chạy lại trên toàn bộ dữ liệu chỉ mất khoảng 28 giây và không tạo bản ghi trùng lặp. Đặc tính này cho phép bổ sung dữ liệu mới theo yêu cầu FR09.
+
+\section{Phân tích khám phá dữ liệu}
+
+Bảng~\ref{tab:stats} tóm tắt các thống kê chính của tập dữ liệu sau tiền xử lý.
+
+\begin{table}[H]
+\centering
+\caption{Thống kê mô tả tập dữ liệu.}
+\label{tab:stats}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Giá trị} \\
+\midrule
+Số màn hình (train / val / test) & 15.743 / 2.364 / 4.310 \\
+Tổng số màn hình & 22.417 \\
+Số ứng dụng khác nhau & 6.269 \\
+Số màn hình nhiều nhất của một ứng dụng & 45 (\code{com.lazada.android}) \\
+Tổng số câu tóm tắt & 112.085 \\
+Độ dài câu tóm tắt trung bình / trung vị (từ) & 6,57 / 7 \\
+Độ dài \code{ui\_text} trung bình / trung vị (ký tự) & 219 / 141 \\
+Số màn hình có \code{ui\_text} rỗng & 321 (1,43\%) \\
+Tổng số thành phần hiển thị & 836.587 \\
+Số bản ghi lỗi phân tích cây giao diện & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\centering
+  \figOrTodo[\linewidth]{caption_length_hist.png}
+  \caption{Độ dài câu tóm tắt (số từ)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\centering
+  \figOrTodo[\linewidth]{ui_text_length_hist.png}
+  \caption{Độ dài văn bản giao diện (ký tự)}
+\end{subfigure}
+\caption{Phân bố độ dài văn bản trong tập dữ liệu.}
+\label{fig:lengths}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\figOrTodo[0.8\linewidth]{component_distribution.png}
+\caption{Phân bố các loại thành phần giao diện.}
+\label{fig:components}
+\end{figure}
+
+Từ phân tích khám phá, có thể rút ra một số nhận xét định hướng cho thiết kế hệ thống:
+\begin{enumerate}
+  \item \textbf{Câu tóm tắt rất ngắn} (trung bình 6,57 từ), gần với độ dài truy vấn tìm kiếm thực tế của người dùng. Do đó, việc dùng câu tóm tắt làm truy vấn đánh giá là hợp lý.
+  \item \textbf{Hầu hết màn hình có văn bản giao diện} (98,57\%), nên tìm kiếm từ vựng trên \code{ui\_text} khả thi cho phần lớn kho dữ liệu. Tuy vậy, phân bố độ dài lệch phải mạnh (trung bình 219 so với trung vị 141 ký tự): nhiều màn hình chỉ có rất ít chữ, khi đó tín hiệu thị giác trở nên quan trọng. Đây là động lực cho phương pháp lai.
+  \item \textbf{Dữ liệu trải rộng} trên 6.269 ứng dụng, mỗi ứng dụng có tối đa 45 màn hình, nên kho dữ liệu đa dạng và ít bị chi phối bởi một vài ứng dụng.
+  \item \textbf{Thành phần giao diện} (Hình~\ref{fig:components}): hơn một nửa số nút hiển thị là thành phần bố cục (Layout, 53,0\%), tiếp theo là văn bản (TextView, 21,5\%) và hình ảnh (ImageView, 10,6\%). Các thành phần tương tác chiếm tỉ lệ nhỏ: nút bấm (Button và ImageButton) 4,2\%, ô nhập liệu (EditText) chỉ 0,8\%. Như vậy, thông tin nhận diện màn hình nằm chủ yếu ở văn bản và hình ảnh, củng cố lựa chọn kết hợp tín hiệu văn bản với tín hiệu thị giác. Thành phần chưa phân loại được (Other) chiếm 6,4\%.
+  \item \textbf{Có sự lệch pha giữa câu tóm tắt và văn bản giao diện}: câu tóm tắt mô tả \emph{mục đích} của màn hình (``page displaying different categories''), trong khi văn bản giao diện chứa \emph{nội dung cụ thể} (``Outdoors \& Adventure | Tech | Family | \ldots''). Khoảng cách từ vựng này là thách thức chính đối với BM25.
+\end{enumerate}
+
+\section{Chia tập dữ liệu và giao thức sử dụng}
+
+Do hệ thống không huấn luyện mô hình, ba tập dữ liệu được sử dụng như sau:
+\begin{itemize}
+  \item \textbf{Tập test} (4.310 màn hình): làm kho tìm kiếm (\emph{gallery}) trong đánh giá định lượng. Mỗi câu tóm tắt là một truy vấn, tổng cộng 21.550 truy vấn.
+  \item \textbf{Tập val} (2.364 màn hình): dùng để chọn siêu tham số (trọng số kết hợp $\alpha$), tránh tối ưu trực tiếp trên tập test.
+  \item \textbf{Toàn bộ 22.417 màn hình}: dùng cho hệ thống demo và cho phân tích phân cụm.
+\end{itemize}
+
+Một điểm quan trọng để đánh giá khách quan là \textbf{tránh rò rỉ dữ liệu}: câu tóm tắt \emph{không} được đưa vào chỉ mục BM25, vì chúng chính là truy vấn đánh giá. Nếu đưa vào, BM25 sẽ đạt độ chính xác gần như tuyệt đối một cách giả tạo. Chỉ mục BM25 chỉ chứa văn bản giao diện và tên ứng dụng, tức là những thông tin luôn có sẵn đối với một màn hình mới chưa được gán nhãn.
+
+\section{Vấn đề bản quyền và đạo đức}
+
+Tập dữ liệu được phát hành theo giấy phép CC-BY-4.0 và chỉ gồm giao diện của các ứng dụng công khai trên Google Play. Một số màn hình có thể chứa nội dung mẫu như tên hoặc ảnh đại diện, nhưng đây là dữ liệu được thu thập trong quá trình thao tác thử nghiệm và đã được công bố rộng rãi cho cộng đồng nghiên cứu. Hệ thống không thu thập dữ liệu cá nhân của người dùng cuối. Ảnh do người dùng tải lên chỉ được xử lý cục bộ, trừ khi người dùng chủ động gửi kèm cho trợ lý hội thoại.

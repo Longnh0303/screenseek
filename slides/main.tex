@@ -1,0 +1,608 @@
+% =====================================================================
+% ScreenSeek — Slide trình bày (Beamer, Metropolis)
+% Biên dịch: XeLaTeX (latexmk -xelatex main.tex). Hình lấy chung từ ../report/figures/
+% =====================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\usepackage{fontspec}
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.95]
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\usepackage{xcolor}
+\graphicspath{{../report/figures/}{figures/}}
+
+% Màu chủ đạo
+\definecolor{ssblue}{HTML}{1F4E79}
+\definecolor{ssorange}{HTML}{D9822B}
+\definecolor{ssgreen}{HTML}{3C8D5A}
+\setbeamercolor{frametitle}{bg=ssblue}
+\setbeamercolor{progress bar}{fg=ssorange}
+\setbeamercolor{alerted text}{fg=ssorange}
+\setbeamercolor{block title}{bg=ssblue!15,fg=ssblue}
+\setbeamercolor{block body}{bg=ssblue!5}
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{caption}{size=\scriptsize}
+
+\tikzset{
+  box/.style={draw,thick,rounded corners,align=center,font=\small,minimum height=0.9cm,fill=#1},
+  box/.default=white,
+  db/.style={cylinder,shape border rotate=90,aspect=0.2,draw,thick,align=center,font=\small,minimum height=1.2cm,minimum width=2.2cm,fill=#1},
+  arr/.style={-{Stealth},thick}
+}
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\figOrTodo}[2][\linewidth]{%
+  \IfFileExists{../report/figures/#2}{\includegraphics[width=#1]{#2}}{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%
+    \fbox{\parbox[c][3cm][c]{#1}{\centering\color{red}\scriptsize Chưa có hình:\\\texttt{\detokenize{#2}}}}}}}
+
+\title{ScreenSeek}
+\subtitle{Truy hồi lai đa phương thức màn hình giao diện di động\\tích hợp trợ lý hội thoại dựa trên mô hình ngôn ngữ lớn}
+\author{Nguyễn Hải Long \quad {\small(MSHV: 24800127)}}
+\institute{Miniproject học phần Khai phá dữ liệu và học máy\\Trường Công nghệ Thông tin Phenikaa -- Trường Đại học Phenikaa}
+\date{Tháng 11/2026}
+
+\begin{document}
+
+\maketitle
+
+% ---------------------------------------------------------------------
+\begin{frame}{Nội dung}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{enumerate}
+  \item Phát biểu bài toán \& yêu cầu
+  \item Nguồn dữ liệu \& thu thập
+  \item Tổ chức dữ liệu phục vụ tìm kiếm
+  \item Hệ thống tìm kiếm
+\end{enumerate}
+\column{0.5\textwidth}
+\begin{enumerate}\setcounter{enumi}{4}
+  \item Tích hợp trợ lý hội thoại
+  \item Thực nghiệm \& đánh giá
+  \item Kết luận \& demo
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Phát biểu bài toán}
+
+\begin{frame}{Bối cảnh: tìm tham chiếu giao diện}
+\begin{columns}[c]
+\column{0.58\textwidth}
+\begin{itemize}
+  \item Làm màn hình mới (đăng nhập, giỏ hàng, cài đặt\ldots) $\rightarrow$ dev/designer tìm \alert{màn hình tương tự} của app khác để tham khảo (Mobbin, Dribbble\ldots)
+  \item \textbf{Tìm theo từ khoá}: không hiểu bố cục
+  \item \textbf{Tìm theo ảnh}: bỏ qua chữ trên giao diện
+  \item Màn hình UI = \alert{ảnh} + \alert{văn bản có cấu trúc}\\$\Rightarrow$ bài toán truy hồi \textbf{đa phương thức}
+\end{itemize}
+\column{0.38\textwidth}
+\begin{block}{Ý tưởng}
+\small Mô tả bằng lời hoặc tải ảnh lên $\rightarrow$ tìm màn hình thật từ hàng nghìn app $\rightarrow$ hỏi đáp với trợ lý về các màn hình đó.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Phát biểu bài toán}
+\begin{itemize}
+  \item Kho $\mathcal{D} = \{d_1,\dots,d_N\}$, mỗi màn hình $d_i = (I_i,\, T_i,\, M_i)$:\\
+        ảnh chụp $I_i$, văn bản giao diện $T_i$ (từ view hierarchy), siêu dữ liệu $M_i$
+  \item Truy vấn $q$: \textbf{văn bản} (\emph{``login screen with google button''}) hoặc \textbf{ảnh}
+  \item Trả về
+  \[ \mathcal{R}_k(q) = \operatorname*{top\text{-}k}_{d_i \in \mathcal{D}} \; s(q, d_i) \quad \text{(có thể lọc theo } M_i\text{)} \]
+  \item \textbf{Trợ lý hội thoại}: tự quyết định gọi công cụ tìm kiếm, trả lời \alert{chỉ dựa trên} kết quả truy hồi
+\end{itemize}
+\vspace{2mm}
+\begin{block}{Câu hỏi nghiên cứu}
+\small
+\textbf{RQ1} CLIP zero-shot so với BM25? \quad
+\textbf{RQ2} Kết hợp lai có giúp ích? \quad
+\textbf{RQ3} Phân cụm có ý nghĩa? \quad
+\textbf{RQ4} Trợ lý LLM định tuyến \& trả lời đúng?
+\end{block}
+\end{frame}
+
+\begin{frame}{Tình huống sử dụng}
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+  uc/.style={ellipse,draw,thick,fill=ssblue!7,minimum width=6.0cm,minimum height=0.8cm,font=\small,align=center,inner sep=1pt},
+  actor/.pic={
+    \draw[thick] (0,0.55) circle (0.18);
+    \draw[thick] (0,0.37)--(0,-0.15);
+    \draw[thick] (-0.3,0.2)--(0.3,0.2);
+    \draw[thick] (0,-0.15)--(-0.22,-0.55);
+    \draw[thick] (0,-0.15)--(0.22,-0.55);
+  }]
+  \node[uc] (u1) at (0, 4.0)  {UC01: Tìm màn hình bằng văn bản};
+  \node[uc] (u2) at (0, 2.9)  {UC02: Tìm màn hình bằng ảnh};
+  \node[uc] (u3) at (0, 1.8)  {UC03: Lọc theo danh mục / ứng dụng};
+  \node[uc] (u4) at (0, 0.7)  {UC04: Xem chi tiết màn hình};
+  \node[uc,fill=ssorange!20] (u5) at (0,-0.4)  {UC05: Hỏi đáp với trợ lý};
+  \node[uc] (u6) at (0,-1.5)  {UC06: So sánh các màn hình};
+  \node[uc] (u7) at (8.4, 2.3){UC07: Xây dựng / cập nhật chỉ mục};
+  \node[uc] (u8) at (8.4, 0.9){UC08: Chạy đánh giá truy hồi};
+  \begin{scope}[on background layer]
+    \node[draw,thick,rounded corners,fit=(u1)(u6)(u7)(u8),inner sep=12pt,
+          label={[font=\bfseries]above:Hệ thống ScreenSeek}] (sys) {};
+  \end{scope}
+  \path (sys.west) ++(-1.4,0.6) coordinate (P1);
+  \path (sys.east) ++(1.4,0.6) coordinate (P2);
+  \pic at (P1) {actor};
+  \node[font=\small,align=center,below=0.6cm of P1] {Lập trình viên /\\Designer / PO};
+  \pic at (P2) {actor};
+  \node[font=\small,align=center,below=0.6cm of P2] {Quản trị viên\\dữ liệu};
+  \path (P1) ++(0.35,-0.1) coordinate (A1);
+  \path (P2) ++(-0.35,-0.1) coordinate (A2);
+  \foreach \u in {u1,u2,u3,u4,u5,u6} \draw (A1) -- (\u.west);
+  \foreach \u in {u7,u8} \draw (A2) -- (\u.east);
+  \draw[-{Stealth},dashed,font=\scriptsize] (u5.east) to[out=0,in=0,looseness=0.9] node[right,pos=0.5]{\guillemotleft include\guillemotright} (u1.east);
+\end{tikzpicture}}
+\end{frame}
+
+\begin{frame}{Yêu cầu hệ thống}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Chức năng} {\scriptsize (MoSCoW)}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lXc@{}}
+\toprule
+FR01 & Tìm bằng văn bản, top-$k$ kèm điểm & M \\
+FR02 & Tìm bằng ảnh & M \\
+FR03 & Chọn BM25 / CLIP / Hybrid & S \\
+FR04 & Lọc theo danh mục / app & S \\
+FR05 & Xem chi tiết màn hình & M \\
+FR06 & Trợ lý đa lượt, tự gọi tool, hiểu tiếng Việt & M \\
+FR07 & Hỏi về kết quả (``màn hình thứ 2'') & M \\
+FR08 & So sánh 2--3 màn hình & C \\
+\bottomrule
+\end{tabularx}
+\column{0.5\textwidth}
+\textbf{Phi chức năng} {\scriptsize (đo được)}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+NFR01 & Truy hồi $<$ 1\,s / truy vấn (22.417 màn hình) \\
+NFR02 & Trợ lý $<$ 10\,s / lượt \\
+NFR03 & Chạy trên 1 GPU 12\,GB (hoặc CPU) \\
+NFR04 & Mở rộng bằng chỉ mục ANN (HNSW) \\
+NFR05 & Giải thích: hiện điểm \& hạng từng phương pháp \\
+NFR06 & Trợ lý bám sát dữ liệu truy hồi \\
+NFR07 & Tái lập: seed, ghim phiên bản \\
+\bottomrule
+\end{tabularx}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Quy trình phát triển: lặp theo giai đoạn}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Phạm vi} & \textbf{Tiêu chí nghiệm thu (DoD)} \\
+\midrule
+1. Dữ liệu   & Thu thập, parse view hierarchy, SQLite, EDA & Số bản ghi khớp nguồn; chạy lại idempotent; test pass \\
+2. Truy hồi  & CLIP, FAISS, BM25, fusion, đánh giá, phân cụm & Bảng 6 phương pháp; truy vấn demo hợp lý \\
+3. Ứng dụng  & Gradio, trợ lý LLM, đánh giá trợ lý & Kịch bản demo UC01--UC06 chạy đúng \\
+4. Tài liệu  & Báo cáo LaTeX, slide & Bao phủ đủ 7 nội dung đề bài \\
+\bottomrule
+\end{tabularx}
+\vspace{3mm}
+\begin{columns}[T]
+\column{0.32\textwidth}\centering\Large\textbf{4}\\\small giai đoạn, mỗi giai đoạn 1 commit
+\column{0.32\textwidth}\centering\Large\textbf{93}\\\small kiểm thử tự động
+\column{0.32\textwidth}\centering\Large\textbf{1}\\\small file cấu hình, seed cố định
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Nguồn dữ liệu \& thu thập}
+
+\begin{frame}{Dữ liệu: RICO-Screen2Words}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\begin{itemize}
+  \item \textbf{RICO} (UIST'17): ảnh chụp + view hierarchy của app Android
+  \item \textbf{Screen2Words} (UIST'21): \alert{5 câu tóm tắt} do người viết cho mỗi màn hình $\rightarrow$ truy vấn đánh giá có sẵn đáp án
+  \item Thu thập: Hugging Face \code{datasets}, ghim revision \code{fcd10c2}, giấy phép CC-BY-4.0
+\end{itemize}
+\column{0.46\textwidth}
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Màn hình (train/val/test) & 15.743 / 2.364 / 4.310 \\
+Tổng màn hình & \textbf{22.417} \\
+Ứng dụng & 6.269 \\
+Câu tóm tắt & 112.085 \\
+Độ dài câu TB & 6,57 từ \\
+\code{ui\_text} rỗng & 1,43\% \\
+Lỗi parse JSON & 0 \\
+\bottomrule
+\end{tabular}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tiền xử lý: từ view hierarchy đến đặc trưng}
+\begin{columns}[c]
+\column{0.26\textwidth}
+\centering
+\figOrTodo[0.85\linewidth]{sample_screen.jpg}
+\column{0.72\textwidth}
+\small
+\begin{itemize}
+  \item Duyệt đệ quy cây, chỉ nút \code{visible-to-user}
+  \item \code{ui\_text}: \code{text} + \code{content-desc}, loại trùng, nối ``\code{ | }''
+  \item \code{components}: ánh xạ lớp Android $\rightarrow$ 14 loại (dựa cả \code{ancestors})
+\end{itemize}
+\begin{block}{Ví dụ \#7996 (com.meetup)}
+\scriptsize
+\textbf{Caption:} \emph{page displaying different categories}\\
+\textbf{ui\_text:} Movements | Outdoors \& Adventure | Tech | Family | Health \& Wellness | Sports \& Fitness | Categories | Next | Navigate up\\
+\textbf{components:} ImageView 8, TextView 8, ListView 1, Toolbar 1, ImageButton 1
+\end{block}
+\scriptsize Caption mô tả \alert{mục đích}, ui\_text chứa \alert{nội dung} $\rightarrow$ khoảng cách từ vựng là thách thức cho BM25
+\end{columns}
+\end{frame}
+
+\begin{frame}{Phân tích khám phá dữ liệu}
+\begin{columns}[T]
+\column{0.32\textwidth}\centering
+\figOrTodo{caption_length_hist.png}\\[-1mm]{\scriptsize Độ dài caption: ngắn như truy vấn thật}
+\column{0.32\textwidth}\centering
+\figOrTodo{ui_text_length_hist.png}\\[-1mm]{\scriptsize ui\_text lệch phải: nhiều màn hình ít chữ}
+\column{0.32\textwidth}\centering
+\figOrTodo{component_distribution.png}\\[-1mm]{\scriptsize Layout 53\%, TextView 21,5\%, ImageView 10,6\%}
+\end{columns}
+\vspace{3mm}
+\begin{alertblock}{Hệ quả thiết kế}
+\small Màn hình ít chữ $\rightarrow$ cần tín hiệu \textbf{thị giác}; màn hình nhiều chữ $\rightarrow$ tận dụng \textbf{từ vựng} $\Rightarrow$ \textbf{tìm kiếm lai}.
+\end{alertblock}
+\end{frame}
+
+% =====================================================================
+\section{Tổ chức dữ liệu}
+
+\begin{frame}{Ba kho lưu trữ, một khoá chung \code{screen\_id}}
+\centering
+\resizebox{0.9\linewidth}{!}{%
+\begin{tikzpicture}
+  \node[box=gray!10] (hf)  at (0,0)     {Hugging Face\\RICO-Screen2Words};
+  \node[box]         (pre) at (3.6,0)   {Tiền xử lý\\view hierarchy};
+  \node[box=ssorange!20] (clip) at (7.2,2.1)  {CLIP L-14\\image encoder};
+  \node[box=ssgreen!15]  (tok)  at (7.2,-2.1) {Tokenizer};
+  \node[db=ssorange!20] (faiss) at (10.8,2.1)  {FAISS\\(vector)};
+  \node[db=ssblue!12]   (sql)   at (10.8,0)    {SQLite\\(siêu dữ liệu)};
+  \node[db=ssgreen!15]  (bm)    at (10.8,-2.1) {BM25\\(chỉ mục đảo)};
+  \draw[arr] (hf) -- (pre);
+  \draw[arr] (pre.north) |- node[above,pos=0.75,font=\scriptsize]{ảnh} (clip.west);
+  \draw[arr] (pre.south) |- node[below,pos=0.75,font=\scriptsize]{ui\_text + tên app} (tok.west);
+  \draw[arr] (pre) -- node[above,font=\scriptsize]{siêu dữ liệu} (sql);
+  \draw[arr] (clip) -- (faiss);
+  \draw[arr] (tok) -- (bm);
+  \draw[dashed,gray,thick] (faiss.south) -- node[right,font=\scriptsize,text=black]{screen\_id} (sql.north);
+  \draw[dashed,gray,thick] (sql.south) -- node[right,font=\scriptsize,text=black]{screen\_id} (bm.north);
+\end{tikzpicture}}
+\vspace{2mm}
+\small
+\begin{columns}[T]
+\column{0.32\textwidth}\textbf{SQLite}: bảng \code{screens} phẳng (đọc nhiều, quy mô nhỏ), index \code{split}, \code{app}
+\column{0.32\textwidth}\textbf{FAISS}: Flat (chính xác) / HNSW (mở rộng); vector chuẩn hoá L2 $\rightarrow$ cosin
+\column{0.32\textwidth}\textbf{BM25}: \alert{không} index caption (tránh rò rỉ đáp án)
+\end{columns}
+\end{frame}
+
+\begin{frame}{Phương pháp truy hồi}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Từ vựng -- BM25}
+\[ \scriptstyle s_{\text{BM25}}=\sum_{t\in q}\mathrm{IDF}(t)\frac{f(t,d)(k_1+1)}{f(t,d)+k_1\left(1-b+b\frac{|d|}{\mathrm{avgdl}}\right)} \]
+\textbf{Ngữ nghĩa thị giác -- CLIP}
+\[ s_{\text{CLIP}} = \cos\big(f_T(q),\, f_I(I_d)\big) \]
+\small Ảnh dọc 9:16: \alert{đệm vuông} thay vì cắt giữa (cắt mất $\approx$44\% ảnh: thanh tiêu đề \& điều hướng)
+\column{0.5\textwidth}
+\textbf{Kết hợp lai}
+\begin{block}{Reciprocal Rank Fusion}
+\[ s_{\text{RRF}}(d)=\sum_{m}\frac{1}{60+r_m(d)} \]
+\end{block}
+\begin{block}{Weighted fusion (mặc định)}
+\[ s_\alpha(d)=\alpha\,\hat{s}_{\text{CLIP}}+(1-\alpha)\,\hat{s}_{\text{BM25}} \]
+\scriptsize $\hat{s}$: chuẩn hoá min--max trên top-100; $\alpha$ chọn trên \textbf{val} $\rightarrow \alpha^*=0{,}6$
+\end{block}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Hệ thống tìm kiếm \& trợ lý}
+
+\begin{frame}{Kiến trúc trực tuyến}
+\centering
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[box/.append style={minimum width=2.6cm}, db/.append style={font=\scriptsize,minimum height=1.0cm,minimum width=1.7cm}]
+  \node[box=gray!10] (user) at (0,0) {Người dùng};
+  \node[box=ssblue!12,minimum height=2.8cm,minimum width=2.8cm] (ui) at (3.4,0) {Giao diện Gradio\\[2pt]\scriptsize Tìm bằng văn bản\\\scriptsize Tìm bằng ảnh\\\scriptsize Trợ lý\\\scriptsize Giới thiệu};
+  \node[box=ssorange!20] (asst) at (7.6,1.6) {Assistant\\\scriptsize function calling};
+  \node[box=ssgreen!15] (se) at (7.6,-1.6) {SearchEngine\\\scriptsize BM25 · CLIP L-14 · Fusion};
+  \node[box=gray!10] (llm) at (13.2,1.6) {GPT-4o-mini\\\scriptsize OpenAI API};
+  \node[db=ssorange!20] (f) at (13.2,-0.5) {FAISS};
+  \node[db=ssgreen!15]  (b) at (13.2,-1.9) {BM25};
+  \node[db=ssblue!12]   (s) at (13.2,-3.3) {SQLite};
+  \draw[arr,<->] (user) -- (ui);
+  \draw[arr] ([yshift=0.7cm]ui.east) -- (asst.west);
+  \draw[arr] ([yshift=-0.7cm]ui.east) -- (se.west);
+  \draw[arr,<->] (asst) -- node[above,font=\scriptsize]{messages + tools} (llm);
+  \draw[arr] (asst) -- node[right,font=\scriptsize,align=left]{search\_screens · get\_screen\_detail\\compare\_screens · \ldots} (se);
+  \draw[arr] (se.east) -- (f.west);
+  \draw[arr] (se.east) -- (b.west);
+  \draw[arr] (se.east) -- (s.west);
+\end{tikzpicture}}
+\end{frame}
+
+\begin{frame}{Giao diện tìm kiếm}
+\begin{columns}[c]
+\column{0.68\textwidth}\centering
+\figOrTodo{ui_text_search.png}
+\column{0.30\textwidth}
+\small
+\begin{itemize}
+  \item Chọn chế độ: Hybrid / RRF / BM25 / CLIP
+  \item Lọc danh mục, ứng dụng
+  \item Panel chi tiết: caption, ui\_text, thành phần, \alert{hạng \& điểm từng phương pháp}
+  \item Tìm bằng ảnh: tải ảnh lên
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Trợ lý hội thoại: LLM + function calling}
+\begin{columns}[c]
+\column{0.42\textwidth}
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Công cụ} & \textbf{Chức năng} \\
+\midrule
+\code{search\_screens} & Tìm hybrid, lọc \\
+\code{search\_by\_image} & Tìm theo ảnh gửi kèm \\
+\code{get\_screen\_detail} & Chi tiết 1 màn hình \\
+\code{compare\_screens} & So sánh 2--3 màn hình \\
+\code{list\_categories} & Danh mục hợp lệ \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{itemize}\scriptsize
+  \item Hỏi tiếng Việt $\rightarrow$ LLM viết truy vấn tiếng Anh
+  \item Nhớ kết quả gần nhất: ``màn hình thứ 2''
+  \item Chỉ trả lời từ dữ liệu tool, trích dẫn [\#id]
+\end{itemize}
+\column{0.56\textwidth}\centering
+\figOrTodo{ui_chatbot.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tìm bằng ảnh \& trang giới thiệu}
+\begin{columns}[c]
+\column{0.49\textwidth}\centering
+\figOrTodo{ui_image_search.png}\\{\scriptsize Tải ảnh lên $\rightarrow$ màn hình tương tự}
+\column{0.49\textwidth}\centering
+\figOrTodo{ui_about.png}\\{\scriptsize Tab giới thiệu: kết quả đánh giá chính}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Thực nghiệm \& đánh giá}
+
+\begin{frame}{Giao thức đánh giá}
+\begin{itemize}
+  \item \textbf{Văn bản $\rightarrow$ Ảnh}: gallery = 4.310 màn hình test; truy vấn = \alert{21.550 caption}; đáp án = màn hình gốc của caption
+  \item \textbf{Ảnh $\rightarrow$ Ảnh}: (1) ảnh semantic $\rightarrow$ ảnh chụp; (2) ảnh chụp $\rightarrow$ màn hình cùng ứng dụng
+  \item Chỉ số: Recall@$K$, MRR, Median Rank
+  \[ \mathrm{R@}K=\frac{1}{|Q|}\sum_{q}\mathbb{1}[\mathrm{rank}_q\le K] \qquad \mathrm{MRR}=\frac{1}{|Q|}\sum_q\frac{1}{\mathrm{rank}_q} \]
+  \item Siêu tham số ($\alpha$, chọn mô hình) chọn trên \textbf{val}, báo cáo trên \textbf{test}
+  \item Ngẫu nhiên: R@10 $\approx$ 0,0023
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Kết quả Văn bản $\rightarrow$ Ảnh (RQ1, RQ2)}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{R@1} & \textbf{R@5} & \textbf{R@10} & \textbf{MRR} & \textbf{MedR} \\
+\midrule
+BM25              & ,100 & ,202 & ,248 & ,152 & 118 \\
+CLIP B-32 crop    & ,065 & ,144 & ,196 & ,110 & 144 \\
+CLIP B-32 pad     & ,071 & ,159 & ,211 & ,120 & 124 \\
+CLIP L-14 pad     & ,126 & ,264 & ,339 & ,198 & 37 \\
+\midrule
+Hybrid RRF        & ,150 & ,289 & ,358 & ,222 & 31 \\
+\textbf{Weighted $\alpha$=0,6} & \textbf{,164} & \textbf{,312} & \textbf{,385} & \textbf{,238} & \textbf{29} \\
+\bottomrule
+\end{tabular}
+\column{0.43\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{RQ1}: B-32 \alert{thua} BM25, L-14 \alert{thắng} BM25 (+9,1 điểm R@10)
+  \item Đệm vuông $>$ cắt giữa (đúng giả thuyết)
+  \item \textbf{RQ2}: lai tốt nhất; Weighted $>$ RRF\\MRR +20\% so với L-14
+  \item Bootstrap 1.000 lần: $\Delta$R@10 (W $-$ L-14) = +0,046 \alert{[0,041; 0,050]} $\Rightarrow$ có ý nghĩa thống kê
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Vì sao kết hợp lai hiệu quả?}
+\begin{columns}[c]
+\column{0.48\textwidth}\centering
+\figOrTodo{alpha_sweep_val.png}\\{\scriptsize Cực đại tại $\alpha = 0{,}6$: hai tín hiệu \alert{bổ sung} nhau}
+\column{0.5\textwidth}
+\scriptsize
+R@10 theo lượng chữ trên màn hình:\\[1mm]
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Nhóm} & \textbf{BM25} & \textbf{L-14} & \textbf{RRF} & \textbf{W.} \\
+\midrule
+ui\_text rỗng (59) & ,105 & ,258 & ,149 & \textbf{,285} \\
+ngắn $<$50 (535)   & ,248 & ,316 & ,313 & -- \\
+dài $\ge$50 (3.775) & ,248 & ,342 & ,365 & -- \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{itemize}
+  \item Không có chữ: CLIP \alert{cứu} BM25
+  \item RRF bị kéo tụt khi BM25 vô dụng (vẫn cộng điểm theo hạng); Weighted thì không $\rightarrow$ chọn làm \textbf{mặc định}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ví dụ: hai tín hiệu bổ sung cho nhau}
+\begin{columns}[c]
+\column{0.17\textwidth}\centering
+\figOrTodo{qual_1.jpg}\\{\scriptsize \#144}
+\column{0.17\textwidth}\centering
+\figOrTodo{qual_2.jpg}\\{\scriptsize \#223}
+\column{0.62\textwidth}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}lXcc@{}}
+\toprule
+\textbf{ID} & \textbf{Truy vấn} & \textbf{BM25} & \textbf{CLIP} \\
+\midrule
+144 & page displaying loan details & 15 & \textbf{9} \\
+144 & display of options in a \alert{market} app & \textbf{8} & 38 \\
+223 & popup page with a question and list of different answers & 263 & \textbf{10} \\
+256 & screen showing options in \alert{extras} & \textbf{1} & 17 \\
+\bottomrule
+\end{tabularx}
+\vspace{2mm}
+\begin{itemize}\small
+  \item Từ khoá có \alert{nguyên văn} trên màn hình $\rightarrow$ BM25 thắng
+  \item Truy vấn mô tả \alert{cấu trúc/bố cục} $\rightarrow$ CLIP thắng
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ảnh $\rightarrow$ Ảnh \& hiệu năng}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Semantic $\rightarrow$ ảnh chụp}: R@10 = 0,0037 $\approx$ ngẫu nhiên
+\begin{itemize}\small
+  \item \alert{Kết quả âm tính}: bản đồ màu thành phần khác miền với ảnh chụp
+  \item Cần mô hình huấn luyện riêng (như Swire)
+\end{itemize}
+\textbf{Ảnh chụp $\rightarrow$ cùng ứng dụng}\\
+\scriptsize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & \textbf{P@5} & \textbf{P@10} & \textbf{mAP@10} \\
+\midrule
+Ngẫu nhiên & ,0015 & ,0015 & ,0007 \\
+B-32 pad & ,187 & ,118 & ,177 \\
+L-14 pad & \textbf{,294} & \textbf{,193} & \textbf{,299} \\
+\bottomrule
+\end{tabular}\\[1mm]
+\small $\approx$130$\times$ ngẫu nhiên: CLIP nắm \alert{phong cách} từng app
+\column{0.48\textwidth}
+\scriptsize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{Flat} & \textbf{HNSW} \\
+\midrule
+Độ phủ@10 & 1,000 & 0,9998 \\
+ms / truy vấn & 0,18 & 0,10 \\
+Bộ nhớ & 8,8\,MB & 10,0\,MB \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{itemize}\small
+  \item Encode 22.417 ảnh: L-14 267\,s (RTX 3060)
+  \item Đầu--cuối p50/p95 (22.417 màn hình):\\Hybrid \alert{12,8 / 19,4 ms}; ảnh 36,3 / 38,7 ms\\$\ll$ 1\,s (NFR01)
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Phân cụm kho giao diện (RQ3)}
+\begin{columns}[c]
+\column{0.42\textwidth}\centering
+\figOrTodo{tsne_clusters.png}
+\column{0.56\textwidth}
+\scriptsize
+K-means trên embedding \alert{ảnh}, chọn $K$=10 theo silhouette
+\begin{tabular}{@{}clr@{}}
+\toprule
+0 & Cài đặt \& danh sách & 3.096 \\
+1 & Chào mừng / giới thiệu app & 1.810 \\
+2 & Menu \& tuỳ chọn & 3.418 \\
+3 & Hình ảnh \& thư viện & 2.437 \\
+4 & Đăng nhập \& mạng xã hội & 3.741 \\
+5 & Tìm kiếm \& màn hình trống & 2.691 \\
+6 & Tin tức \& thể thao & 1.514 \\
+7 & Bản đồ \& thời tiết & 551 \\
+8 & Hộp thoại thông tin & 1.778 \\
+9 & Mua sắm \& ẩm thực & 1.381 \\
+\bottomrule
+\end{tabular}\\[1mm]
+Silhouette thấp (0,012): nhóm chức năng \alert{giao thoa}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Màn hình đại diện của từng cụm}
+\centering
+\figOrTodo[0.9\linewidth]{cluster_montage.png}
+\end{frame}
+
+\begin{frame}{Đánh giá trợ lý hội thoại (RQ4)}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\small 20 kịch bản / 26 lượt, GPT-4o-mini thật:\\ tiếng Việt, tiếng Anh, lọc, hỏi tiếp theo thứ tự, so sánh, ảnh, ngoài phạm vi\\[2mm]
+\scriptsize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Chọn đúng công cụ & \textbf{26/26} \\
+Tham số hợp lệ & 24/24 \\
+Hiểu ``màn hình thứ $n$'' & 6/6 \\
+Bám sát thành phần & 6/6 \\
+Trích dẫn [\#id] hợp lệ & 26/26 \\
+Độ trễ p50 / p95 & 4,4 / 6,0\,s \\
+Chi phí cả bộ & $\approx$ 0,02 USD \\
+\bottomrule
+\end{tabular}
+\column{0.46\textwidth}
+\begin{alertblock}{Lưu ý}
+\small Bộ kiểm thử nhỏ, tự soạn $\rightarrow$ 100\% \alert{không khái quát}; cần đánh giá người dùng thật
+\end{alertblock}
+\begin{block}{Lỗi đã phát hiện \& sửa}
+\small LLM chèn ảnh Markdown đường dẫn cục bộ, thiếu [\#id] $\rightarrow$ siết prompt + \textbf{hậu xử lý} phía hệ thống
+\end{block}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Kết luận}
+
+\begin{frame}{Kết luận}
+\begin{itemize}
+  \item Xây dựng \textbf{ScreenSeek}: truy hồi màn hình UI bằng văn bản \& ảnh + trợ lý LLM, đáp ứng đủ 7 nội dung đề bài
+  \item \textbf{RQ1}: CLIP zero-shot dùng được cho ảnh UI nếu \alert{đủ lớn} (L-14 $>$ BM25 $>$ B-32)
+  \item \textbf{RQ2}: kết hợp lai tốt nhất; \alert{weighted $>$ RRF} khi hai tín hiệu lệch sức mạnh
+  \item \textbf{RQ3}: phân cụm phát hiện nhóm chức năng có ý nghĩa, ranh giới mềm
+  \item \textbf{RQ4}: trợ lý chọn đúng công cụ 26/26 lượt, bám sát dữ liệu, p95 $\approx$ 6\,s
+\end{itemize}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{Hạn chế}
+\scriptsize Mỗi truy vấn chỉ 1 đáp án (đánh giá khắt khe); CLIP chưa tinh chỉnh; wireframe $\rightarrow$ ảnh thất bại; dữ liệu Android 2017
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{Hướng phát triển}
+\scriptsize Tinh chỉnh CLIP trên 78k cặp train; trọng số kết hợp thích nghi; tín hiệu bố cục; sinh mã UI khung
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}[standout]
+Demo\\[4mm]
+{\normalsize Cảm ơn thầy/cô và các bạn đã lắng nghe!}
+\end{frame}
+
+\end{document}
