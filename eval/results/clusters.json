@@ -1,0 +1,565 @@
+{
+  "selected_k": 10,
+  "silhouette": 0.012391031719744205,
+  "candidates": [
+    {
+      "k": 6,
+      "silhouette": 0.006599653046578169
+    },
+    {
+      "k": 8,
+      "silhouette": 0.007456540130078793
+    },
+    {
+      "k": 10,
+      "silhouette": 0.012391031719744205
+    },
+    {
+      "k": 12,
+      "silhouette": 0.012030085548758507
+    },
+    {
+      "k": 15,
+      "silhouette": 0.007015878334641457
+    },
+    {
+      "k": 20,
+      "silhouette": 0.004276212304830551
+    }
+  ],
+  "sample_size": 5000,
+  "screens": 22417,
+  "clusters": [
+    {
+      "cluster_id": 0,
+      "name": "Cài đặt và danh sách",
+      "screens": 3096,
+      "keywords": [
+        "settings",
+        "options",
+        "page",
+        "list",
+        "displaying",
+        "pop",
+        "app",
+        "different",
+        "showing",
+        "various"
+      ],
+      "components": [
+        [
+          "Layout",
+          63964
+        ],
+        [
+          "TextView",
+          32619
+        ],
+        [
+          "ImageView",
+          8311
+        ]
+      ],
+      "categories": [
+        [
+          "Communication",
+          355
+        ],
+        [
+          "Music & Audio",
+          212
+        ],
+        [
+          "Entertainment",
+          206
+        ]
+      ],
+      "representatives": [
+        46543,
+        22812,
+        47933,
+        54126,
+        23069,
+        25568
+      ]
+    },
+    {
+      "cluster_id": 1,
+      "name": "Chào mừng và đăng nhập",
+      "screens": 1810,
+      "keywords": [
+        "page",
+        "welcome",
+        "sign",
+        "login",
+        "app",
+        "application",
+        "displaying",
+        "social",
+        "log",
+        "screen"
+      ],
+      "components": [
+        [
+          "Layout",
+          24061
+        ],
+        [
+          "TextView",
+          7649
+        ],
+        [
+          "ImageView",
+          4827
+        ]
+      ],
+      "categories": [
+        [
+          "Social",
+          153
+        ],
+        [
+          "Communication",
+          140
+        ],
+        [
+          "Travel & Local",
+          139
+        ]
+      ],
+      "representatives": [
+        2610,
+        305,
+        40881,
+        9915,
+        69734,
+        529
+      ]
+    },
+    {
+      "cluster_id": 2,
+      "name": "Menu và tùy chọn",
+      "screens": 3418,
+      "keywords": [
+        "page",
+        "displaying",
+        "options",
+        "app",
+        "list",
+        "showing",
+        "pop",
+        "screen",
+        "different",
+        "display"
+      ],
+      "components": [
+        [
+          "Layout",
+          90289
+        ],
+        [
+          "TextView",
+          47753
+        ],
+        [
+          "ImageView",
+          17153
+        ]
+      ],
+      "categories": [
+        [
+          "Travel & Local",
+          381
+        ],
+        [
+          "Health & Fitness",
+          357
+        ],
+        [
+          "Education",
+          291
+        ]
+      ],
+      "representatives": [
+        48667,
+        4849,
+        26780,
+        4845,
+        63225,
+        41845
+      ]
+    },
+    {
+      "cluster_id": 3,
+      "name": "Hình ảnh và thư viện",
+      "screens": 2437,
+      "keywords": [
+        "page",
+        "displaying",
+        "image",
+        "app",
+        "images",
+        "pop",
+        "options",
+        "showing",
+        "different",
+        "display"
+      ],
+      "components": [
+        [
+          "Layout",
+          48868
+        ],
+        [
+          "ImageView",
+          17097
+        ],
+        [
+          "TextView",
+          14318
+        ]
+      ],
+      "categories": [
+        [
+          "Entertainment",
+          369
+        ],
+        [
+          "Social",
+          307
+        ],
+        [
+          "Lifestyle",
+          193
+        ]
+      ],
+      "representatives": [
+        19635,
+        24778,
+        4735,
+        3433,
+        34108,
+        19992
+      ]
+    },
+    {
+      "cluster_id": 4,
+      "name": "Đăng nhập và mạng xã hội",
+      "screens": 3741,
+      "keywords": [
+        "page",
+        "sign",
+        "app",
+        "login",
+        "displaying",
+        "pop",
+        "social",
+        "account",
+        "application",
+        "welcome"
+      ],
+      "components": [
+        [
+          "Layout",
+          55093
+        ],
+        [
+          "TextView",
+          18169
+        ],
+        [
+          "ImageView",
+          8304
+        ]
+      ],
+      "categories": [
+        [
+          "Communication",
+          452
+        ],
+        [
+          "Social",
+          423
+        ],
+        [
+          "Shopping",
+          273
+        ]
+      ],
+      "representatives": [
+        40877,
+        18829,
+        29589,
+        60820,
+        52357,
+        23943
+      ]
+    },
+    {
+      "cluster_id": 5,
+      "name": "Tìm kiếm và màn hình trống",
+      "screens": 2691,
+      "keywords": [
+        "page",
+        "displaying",
+        "app",
+        "options",
+        "display",
+        "screen",
+        "showing",
+        "blank",
+        "search",
+        "application"
+      ],
+      "components": [
+        [
+          "Layout",
+          38722
+        ],
+        [
+          "TextView",
+          11650
+        ],
+        [
+          "ImageView",
+          5571
+        ]
+      ],
+      "categories": [
+        [
+          "Communication",
+          268
+        ],
+        [
+          "Social",
+          205
+        ],
+        [
+          "Lifestyle",
+          200
+        ]
+      ],
+      "representatives": [
+        14218,
+        53049,
+        18023,
+        37881,
+        70192,
+        37277
+      ]
+    },
+    {
+      "cluster_id": 6,
+      "name": "Tin tức và thể thao",
+      "screens": 1514,
+      "keywords": [
+        "news",
+        "page",
+        "displaying",
+        "app",
+        "list",
+        "sports",
+        "showing",
+        "articles",
+        "videos",
+        "screen"
+      ],
+      "components": [
+        [
+          "Layout",
+          44755
+        ],
+        [
+          "TextView",
+          18162
+        ],
+        [
+          "ImageView",
+          11732
+        ]
+      ],
+      "categories": [
+        [
+          "Sports",
+          298
+        ],
+        [
+          "News & Magazines",
+          277
+        ],
+        [
+          "Entertainment",
+          219
+        ]
+      ],
+      "representatives": [
+        1040,
+        39710,
+        42626,
+        10228,
+        1042,
+        26569
+      ]
+    },
+    {
+      "cluster_id": 7,
+      "name": "Bản đồ và thời tiết",
+      "screens": 551,
+      "keywords": [
+        "map",
+        "location",
+        "page",
+        "locations",
+        "displaying",
+        "weather",
+        "app",
+        "navigation",
+        "search",
+        "view"
+      ],
+      "components": [
+        [
+          "Layout",
+          12571
+        ],
+        [
+          "TextView",
+          3233
+        ],
+        [
+          "ImageView",
+          2606
+        ]
+      ],
+      "categories": [
+        [
+          "Maps & Navigation",
+          113
+        ],
+        [
+          "Weather",
+          101
+        ],
+        [
+          "Travel & Local",
+          85
+        ]
+      ],
+      "representatives": [
+        28947,
+        881,
+        3086,
+        7426,
+        8264,
+        7084
+      ]
+    },
+    {
+      "cluster_id": 8,
+      "name": "Hộp thoại thông tin",
+      "screens": 1778,
+      "keywords": [
+        "page",
+        "pop",
+        "displaying",
+        "information",
+        "app",
+        "showing",
+        "application",
+        "options",
+        "display",
+        "screen"
+      ],
+      "components": [
+        [
+          "Layout",
+          26155
+        ],
+        [
+          "TextView",
+          10781
+        ],
+        [
+          "ImageView",
+          3579
+        ]
+      ],
+      "categories": [
+        [
+          "Books & Reference",
+          191
+        ],
+        [
+          "Health & Fitness",
+          133
+        ],
+        [
+          "Education",
+          132
+        ]
+      ],
+      "representatives": [
+        50600,
+        786,
+        50593,
+        4450,
+        3013,
+        48613
+      ]
+    },
+    {
+      "cluster_id": 9,
+      "name": "Mua sắm và ẩm thực",
+      "screens": 1381,
+      "keywords": [
+        "shopping",
+        "page",
+        "app",
+        "displaying",
+        "food",
+        "products",
+        "application",
+        "showing",
+        "display",
+        "screen"
+      ],
+      "components": [
+        [
+          "Layout",
+          38720
+        ],
+        [
+          "TextView",
+          15443
+        ],
+        [
+          "ImageView",
+          9398
+        ]
+      ],
+      "categories": [
+        [
+          "Shopping",
+          619
+        ],
+        [
+          "Lifestyle",
+          153
+        ],
+        [
+          "Food & Drink",
+          136
+        ]
+      ],
+      "representatives": [
+        8598,
+        14712,
+        15681,
+        66545,
+        32318,
+        18090
+      ]
+    }
+  ],
+  "seconds": 1.5619554000440985
+}

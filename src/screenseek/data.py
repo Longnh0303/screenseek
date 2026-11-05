@@ -120,6 +120,8 @@ def prepare_screen(row: dict[str, Any], split: str, config: dict[str, Any]) -> P
         semantic_image_path=stored_path(semantic_path, root) if semantic_path else None,
         width=width,
         height=height,
+        category=row.get("category") or "",
+        play_store_name=row.get("play_store_name") or "",
     )
     return PreparedScreen(
         record, parser.warning_count,
@@ -173,6 +175,7 @@ def build_dataset(config: dict[str, Any]) -> dict[str, Any]:
                     raise DatasetStopError(f"STOP: {split}: view_hierarchy is missing")
                 if "image_semantic" in dataset.column_names:
                     required.append("image_semantic")
+                required.extend(name for name in ("category", "play_store_name") if name in dataset.column_names)
                 dataset = dataset.select_columns(required)
                 for column in ("image", "image_semantic"):
                     if column in dataset.column_names:

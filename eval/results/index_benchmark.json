@@ -1,0 +1,25 @@
+{
+  "queries": 1000,
+  "threads": 4,
+  "query_source": "test semantic images",
+  "settings": {
+    "threads": 4,
+    "hnsw_m": 32,
+    "ef_construction": 200,
+    "ef_search": 128,
+    "benchmark_queries": 1000,
+    "benchmark_repeats": 3
+  },
+  "methods": {
+    "Flat": {
+      "recall@10": 1.0,
+      "ms_per_query": 0.18181286666852733,
+      "MB": 8.826925
+    },
+    "HNSW": {
+      "recall@10": 0.9997999999999999,
+      "ms_per_query": 0.10234666670051713,
+      "MB": 10.00113
+    }
+  }
+}

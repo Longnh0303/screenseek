@@ -14,7 +14,7 @@ from screenseek.vh_parser import COMPONENT_TYPES, ViewHierarchyParser, component
         (
             "train_2.json",
             "1990 | Fri, Jun 15 | Previous month | Next month | Done",
-            {"Other": 14, "TextView": 2, "ImageButton": 2, "Button": 1},
+            {"Layout": 13, "Other": 1, "TextView": 2, "ImageButton": 2, "Button": 1},
         ),
         (
             "val_23.json",
@@ -23,12 +23,12 @@ from screenseek.vh_parser import COMPONENT_TYPES, ViewHierarchyParser, component
             "3. Swipe from right edge toward the left (<----)to go forward\n\n"
             "4. Visit settings and advanced settings to change options\n\n"
             "5. Long-press on the new tab button to open the last closed tab | Ok",
-            {"Other": 11, "TextView": 2, "Button": 1},
+            {"Layout": 10, "Other": 1, "TextView": 2, "Button": 1},
         ),
         (
             "test_126.json",
             "Open with | Play Store | Browser | Just once | Always",
-            {"Other": 10, "TextView": 3, "ListView/RecyclerView": 1, "ImageView": 2, "Button": 2},
+            {"Layout": 10, "TextView": 3, "ListView/RecyclerView": 1, "ImageView": 2, "Button": 2},
         ),
     ],
 )
@@ -68,8 +68,15 @@ def test_component_mapping(class_name: str, expected: str) -> None:
 def test_ancestor_fallback() -> None:
     """Nhận diện widget tùy biến qua ancestors, tránh nhận nhầm bằng chuỗi con."""
     assert component_type({"class": "custom.Login", "ancestors": ["android.widget.EditText"]}) == "EditText"
-    assert component_type({"class": "custom.ButtonLayout"}) == "Other"
+    assert component_type({"class": "custom.ButtonLayout"}) == "Layout"
     assert component_type({"class": "custom.Unknown", "ancestors": None}) == "Other"
+
+
+def test_layout_ancestors_and_widget_priority() -> None:
+    """Nhận Layout/ViewGroup qua ancestors mà không lấn loại widget cụ thể."""
+    assert component_type({"class": "custom.Container", "ancestors": ["android.view.ViewGroup"]}) == "Layout"
+    assert component_type({"class": "androidx.constraintlayout.widget.ConstraintLayout"}) == "Layout"
+    assert component_type({"class": "android.widget.Button", "ancestors": ["android.view.ViewGroup"]}) == "Button"
 
 
 def test_visibility_order_deduplication_and_truncation() -> None:

@@ -34,13 +34,14 @@ Content-desc có thể là chuỗi hoặc danh sách chuỗi; phần tử null b
 
 ## 20 loại component phổ biến nhất
 
-13 loại rút gọn được quan sát; hiển thị tối đa theo giới hạn yêu cầu.
+14 loại rút gọn được quan sát; hiển thị tối đa theo giới hạn yêu cầu.
 
 | Loại component | Số node hiển thị |
 | --- | ---: |
-| Other | 496,516 |
+| Layout | 443,198 |
 | TextView | 179,777 |
 | ImageView | 88,578 |
+| Other | 53,318 |
 | Button | 18,082 |
 | ImageButton | 16,633 |
 | ListView/RecyclerView | 9,836 |

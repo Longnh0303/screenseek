@@ -100,6 +100,73 @@ Các module nằm trong `src/screenseek/`. Test gồm ba view hierarchy thực
 component, hàm SQLite, kiểm tra offline toàn trình thu nhỏ và idempotence.
 Test ngôn ngữ đối chiếu nhãn biểu đồ và glyph tiếng Việt của DejaVu Sans.
 Phase 1 không triển khai embedding, indexing/search, chatbot hoặc UI.
+Phase 2 bổ sung lõi truy hồi bên dưới, vẫn chưa triển khai chatbot/UI.
+
+## Phase 2 — index, tìm kiếm, đánh giá và phân cụm
+
+Kích hoạt `.venv` Python 3.11 do uv tạo trước khi chạy. Các dependency
+`open-clip-torch`, `faiss-cpu`, `rank-bm25`, `scikit-learn` và torch/torchvision
+cu126 đã ghim trong `requirements.txt`; không dùng Python hệ thống.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+$env:PYTHONUTF8 = "1"
+python scripts/02_build_dataset.py
+python scripts/03_embed.py
+python eval/run_eval.py
+python scripts/06_cluster.py
+python -m pytest -q
+python scripts/07_report.py
+```
+
+- Bước build lấy thêm `category`, `play_store_name` từ parquet đã cache, phân
+  loại lại `Layout`, upsert DB và sinh lại EDA; bỏ qua ảnh đã tồn tại. Migration
+  tự thêm ba cột, không xóa `cluster_id` khi chạy build lại.
+- `03_embed.py` tạo B-32 pad, B-32 crop, semantic B-32 pad và L-14 pad; chạy
+  fp16 trên CUDA, lưu float32 chuẩn hóa L2 cùng ID trong `data/emb/`. Padding
+  nền trắng giữ toàn bộ đầu/cuối màn hình; crop chỉ là ablation.
+- Script embedding cũng tạo FlatIP theo gallery all/val/test trong `data/index/`.
+  Chạy lại không encode nếu model, tiền xử lý, ID và thông tin tệp ảnh không đổi.
+- Đánh giá dùng **toàn bộ** 21.550 caption test/4.310 ảnh test. Model CLIP tốt
+  nhất và alpha weighted được chọn chỉ trên gallery/caption val. BM25 chỉ dùng
+  UI text + tên Play Store, không dùng caption hoặc package name.
+- JSON và hạng từng truy vấn ở `eval/results/`; bảng ở `docs/eval_results.md`.
+  Benchmark HNSW đo độ giao top-10 so với Flat, không nhầm với Recall đúng ảnh.
+- Phân cụm dùng K-means trên cả 22.417 vector B-32 pad; chọn K bằng silhouette
+  cùng mẫu 5.000, n_init=10, seed 42; ghi DB, `docs/clusters.md` và ba hình.
+- `07_report.py` lưu ba demo top-5 và tổng hợp đúng bảy mục vào
+  `docs/tasks/phase2_report.md`. Sáu hình Phase 2 nằm ở `report/figures/`,
+  nhãn tiếng Việt, DejaVu Sans, 300 dpi.
+
+### Tìm kiếm CLI và API
+
+```powershell
+python scripts/search_cli.py "login screen with google button" --mode hybrid -k 5
+python scripts/search_cli.py "shopping cart with checkout button" --mode hybrid -k 5
+python scripts/search_cli.py "settings page with toggle switches" --mode hybrid -k 5
+python scripts/search_cli.py "settings page with toggle switches" --mode weighted -k 5
+python scripts/search_cli.py "login" --mode clip --gallery test --category Communication -k 5
+```
+
+`SearchEngine(config=None)` nạp metadata một lần và nạp lười model/index theo
+gallery; tái sử dụng cùng instance trong Phase 3. `search_text` có mode `bm25`,
+`clip`, `hybrid` (RRF), và `weighted`; `gallery` là `all` hoặc `test`. Bộ lọc
+`category` khớp chính xác, `app` nhận package hoặc tên Play Store. Bộ lọc lấy
+dư top-500 mỗi nhánh rồi lọc, nên có thể trả ít hơn k khi ít ứng viên phù hợp.
+`search_image` nhận PIL hoặc đường dẫn và chỉ hỗ trợ mode `clip`: không tự
+sinh OCR/caption để ép ảnh vào BM25. Kết quả gồm ID, điểm, hạng, hạng từng
+nhánh, caption đầu tiên, package, category và đường dẫn ảnh tuyệt đối.
+
+Mọi tham số điều chỉnh nằm trong `configs/config.yaml`. Trước khi có kết quả
+đánh giá, API dùng B-32 pad; sau đánh giá dùng model chọn trên val trong
+`eval/results/selection.json`. Cache BM25 là pickle **chỉ từ dự án tự tạo**,
+không nạp tệp pickle không tin cậy. Dữ liệu, trọng số và index không đưa vào Git.
+
+Kết quả thực nghiệm không đồng nghĩa mọi demo đều hoàn hảo: RRF còn nhầm
+định danh `view.toggle...` trong UI text của trang video với trang cài đặt.
+Weighted fusion đã chọn trên val giảm nhiễu cho truy vấn này, nhưng vẫn có
+false positive. Image→Image từ ảnh semantic dạng bản đồ màu component rất
+yếu; xem phân tích và giới hạn trong báo cáo, không dùng thay kết quả đo thật.
 
 ## Quy ước ngôn ngữ
 

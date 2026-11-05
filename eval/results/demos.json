@@ -1,0 +1,173 @@
+{
+  "login screen with google button": [
+    {
+      "screen_id": 3108,
+      "score": 0.03036576949620428,
+      "rank": 1,
+      "rank_bm25": 9,
+      "rank_clip": 3,
+      "caption_main": "display page with multiple options for login",
+      "app": "com.healint.migraineapp",
+      "category": "Medical",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\3108.jpg"
+    },
+    {
+      "screen_id": 33336,
+      "score": 0.025342039800995024,
+      "rank": 2,
+      "rank_bm25": 7,
+      "rank_clip": 36,
+      "caption_main": "log in page for a shopping app",
+      "app": "com.banggood.client",
+      "category": "Shopping",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\33336.jpg"
+    },
+    {
+      "screen_id": 58424,
+      "score": 0.024320652173913042,
+      "rank": 3,
+      "rank_bm25": 4,
+      "rank_clip": 55,
+      "caption_main": "log-in page for train finder app",
+      "app": "org.paoloconte.treni_lite",
+      "category": "Travel & Local",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\58424.jpg"
+    },
+    {
+      "screen_id": 21496,
+      "score": 0.024266201685556526,
+      "rank": 4,
+      "rank_bm25": 14,
+      "rank_clip": 33,
+      "caption_main": "log-in page for social networking app",
+      "app": "it.immobiliare.android",
+      "category": "Lifestyle",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\21496.jpg"
+    },
+    {
+      "screen_id": 15325,
+      "score": 0.02379324490633119,
+      "rank": 5,
+      "rank_bm25": 43,
+      "rank_clip": 11,
+      "caption_main": "introductory page of a website",
+      "app": "com.bearpty.talklife",
+      "category": "Health & Fitness",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\15325.jpg"
+    }
+  ],
+  "shopping cart with checkout button": [
+    {
+      "screen_id": 4619,
+      "score": 0.03177805800756621,
+      "rank": 1,
+      "rank_bm25": 1,
+      "rank_clip": 5,
+      "caption_main": "display of shopping cart page in shopping app",
+      "app": "com.usap.jcw",
+      "category": "Lifestyle",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\4619.jpg"
+    },
+    {
+      "screen_id": 7333,
+      "score": 0.03007688828584351,
+      "rank": 2,
+      "rank_bm25": 6,
+      "rank_clip": 7,
+      "caption_main": "continue page in a shopping application",
+      "app": "com.milanoo.store",
+      "category": "Shopping",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\7333.jpg"
+    },
+    {
+      "screen_id": 69288,
+      "score": 0.028850145288501453,
+      "rank": 3,
+      "rank_bm25": 13,
+      "rank_clip": 6,
+      "caption_main": "checkout page of an ecommerce website",
+      "app": "com.main.gopuff",
+      "category": "Lifestyle",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\69288.jpg"
+    },
+    {
+      "screen_id": 19461,
+      "score": 0.028370221327967807,
+      "rank": 4,
+      "rank_bm25": 10,
+      "rank_clip": 11,
+      "caption_main": "page displaying to continue shopping",
+      "app": "com.contextlogic.wish",
+      "category": "Shopping",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\19461.jpg"
+    },
+    {
+      "screen_id": 62411,
+      "score": 0.027637721755368813,
+      "rank": 5,
+      "rank_bm25": 3,
+      "rank_clip": 25,
+      "caption_main": "checkout page",
+      "app": "com.gamefly.android.gamecenter",
+      "category": "Entertainment",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\62411.jpg"
+    }
+  ],
+  "settings page with toggle switches": [
+    {
+      "screen_id": 24789,
+      "score": 0.020372645372645375,
+      "rank": 1,
+      "rank_bm25": 28,
+      "rank_clip": 51,
+      "caption_main": "different options in the browsing application",
+      "app": "nu.tommie.inbrowser",
+      "category": "Communication",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\24789.jpg"
+    },
+    {
+      "screen_id": 49534,
+      "score": 0.01639344262295082,
+      "rank": 2,
+      "rank_bm25": null,
+      "rank_clip": 1,
+      "caption_main": "display of a news app with settings option",
+      "app": "com.yinzcam.nfl.saints",
+      "category": "Sports",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\49534.jpg"
+    },
+    {
+      "screen_id": 51351,
+      "score": 0.01639344262295082,
+      "rank": 3,
+      "rank_bm25": 1,
+      "rank_clip": null,
+      "caption_main": "display of page showing various videos in video streaming app",
+      "app": "sg.mediacorp.android",
+      "category": "Entertainment",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\51351.jpg"
+    },
+    {
+      "screen_id": 40778,
+      "score": 0.016129032258064516,
+      "rank": 4,
+      "rank_bm25": null,
+      "rank_clip": 2,
+      "caption_main": "page displaying different options to set theme in settings",
+      "app": "com.instapaper.android",
+      "category": "News & Magazines",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\40778.jpg"
+    },
+    {
+      "screen_id": 51350,
+      "score": 0.016129032258064516,
+      "rank": 5,
+      "rank_bm25": 2,
+      "rank_clip": null,
+      "caption_main": "list of videos available in the app",
+      "app": "sg.mediacorp.android",
+      "category": "Entertainment",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\51350.jpg"
+    }
+  ]
+}

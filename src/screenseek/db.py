@@ -23,6 +23,8 @@ class ScreenRecord:
     semantic_image_path: str | None
     width: int
     height: int
+    category: str = ""
+    play_store_name: str = ""
 
 
 class ScreenDatabase:
@@ -53,6 +55,13 @@ class ScreenDatabase:
             CREATE INDEX IF NOT EXISTS idx_screens_app_package ON screens(app_package);
             """
         )
+        columns = {row["name"] for row in self.connection.execute("PRAGMA table_info(screens)")}
+        for name, declaration in (
+            ("category", "TEXT"), ("play_store_name", "TEXT"), ("cluster_id", "INTEGER"),
+        ):
+            if name not in columns:
+                self.connection.execute(f"ALTER TABLE screens ADD COLUMN {name} {declaration}")
+        self.connection.commit()
 
     def __enter__(self) -> "ScreenDatabase":
         """Trả về database để sử dụng trong context manager."""

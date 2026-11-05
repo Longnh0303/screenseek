@@ -15,6 +15,12 @@ paths:
   caption_length_figure: report/figures/caption_length_hist.png
   component_figure: report/figures/component_distribution.png
   ui_text_length_figure: report/figures/ui_text_length_hist.png
+  embeddings: data/emb
+  indexes: data/index
+  evaluation: eval/results
+  eval_report: docs/eval_results.md
+  cluster_report: docs/clusters.md
+  phase2_report: docs/tasks/phase2_report.md
 dataset:
   name: rootsautomation/RICO-Screen2Words
   revision: fcd10c2cda2538ed71b1028984675fa29854283b
@@ -39,3 +45,64 @@ figures:
   color: '#35789a'
   font_family: DejaVu Sans
 seed: 42
+embedding:
+  device: cuda
+  batch_size: 128
+  text_batch_size: 256
+  workers: 8
+  torch_threads: 4
+  pad_color: [255, 255, 255]
+  models:
+    b32:
+      name: ViT-B-32
+      pretrained: laion2b_s34b_b79k
+      batch_size: 128
+      variants: [pad, crop]
+    l14:
+      name: ViT-L-14
+      pretrained: laion2b_s32b_b82k
+      batch_size: 48
+      variants: [pad]
+index:
+  threads: 4
+  hnsw_m: 32
+  ef_construction: 200
+  ef_search: 128
+  benchmark_queries: 1000
+  benchmark_repeats: 3
+search:
+  rrf_k: 60
+  candidates: 100
+  filter_candidates: 500
+  default_model: b32_pad
+  default_alpha: 0.5
+  bm25_k1: 1.5
+  bm25_b: 0.75
+  bm25_epsilon: 0.25
+  stopwords: [a, an, and, are, as, at, be, by, for, from, has, have, in, is, it, of, on, or, that, the, this, to, was, were, with]
+  demo_queries:
+    - login screen with google button
+    - shopping cart with checkout button
+    - settings page with toggle switches
+evaluation:
+  batch_size: 256
+  alphas: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]
+  recall_k: [1, 5, 10]
+  top_categories: 10
+  short_text_chars: 50
+  examples_per_direction: 3
+  selection_metric: R@10
+clustering:
+  k_values: [6, 8, 10, 12, 15, 20]
+  n_init: 10
+  max_iter: 300
+  sample_size: 5000
+  top_words: 10
+  top_components: 3
+  top_categories: 3
+  representatives: 6
+  tsne_perplexity: 30
+  tsne_max_iter: 1000
+  tsne_pca_dimensions: 50
+  tfidf_stopwords: english
+  montage_cell: [160, 220]

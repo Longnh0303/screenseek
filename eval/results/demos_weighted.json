@@ -1,0 +1,173 @@
+{
+  "login screen with google button": [
+    {
+      "screen_id": 3108,
+      "score": 0.6714202805501778,
+      "rank": 1,
+      "rank_bm25": 9,
+      "rank_clip": 3,
+      "caption_main": "display page with multiple options for login",
+      "app": "com.healint.migraineapp",
+      "category": "Medical",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\3108.jpg"
+    },
+    {
+      "screen_id": 63831,
+      "score": 0.6,
+      "rank": 2,
+      "rank_bm25": null,
+      "rank_clip": 1,
+      "caption_main": "display page showing sign in page for weather app",
+      "app": "com.audioguidia.myweather",
+      "category": "Weather",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\63831.jpg"
+    },
+    {
+      "screen_id": 33302,
+      "score": 0.5099548979337634,
+      "rank": 3,
+      "rank_bm25": null,
+      "rank_clip": 2,
+      "caption_main": "page displaying sign in details with a social app",
+      "app": "com.target.socsav",
+      "category": "Shopping",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\33302.jpg"
+    },
+    {
+      "screen_id": 45398,
+      "score": 0.4331101886639418,
+      "rank": 4,
+      "rank_bm25": null,
+      "rank_clip": 4,
+      "caption_main": "log in page of an social app",
+      "app": "com.rrpublication.volt.volt",
+      "category": "Education",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\45398.jpg"
+    },
+    {
+      "screen_id": 66509,
+      "score": 0.4088718110637657,
+      "rank": 5,
+      "rank_bm25": 1,
+      "rank_clip": 95,
+      "caption_main": "pop-up showing alert message",
+      "app": "com.secondphoneapps.SecondPhoneTextInv",
+      "category": "Social",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\66509.jpg"
+    }
+  ],
+  "shopping cart with checkout button": [
+    {
+      "screen_id": 4619,
+      "score": 0.8551203733481524,
+      "rank": 1,
+      "rank_bm25": 1,
+      "rank_clip": 5,
+      "caption_main": "display of shopping cart page in shopping app",
+      "app": "com.usap.jcw",
+      "category": "Lifestyle",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\4619.jpg"
+    },
+    {
+      "screen_id": 7333,
+      "score": 0.7120532199318497,
+      "rank": 2,
+      "rank_bm25": 6,
+      "rank_clip": 7,
+      "caption_main": "continue page in a shopping application",
+      "app": "com.milanoo.store",
+      "category": "Shopping",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\7333.jpg"
+    },
+    {
+      "screen_id": 69323,
+      "score": 0.6915397669448564,
+      "rank": 3,
+      "rank_bm25": 43,
+      "rank_clip": 1,
+      "caption_main": "page displays to checkout to buy product",
+      "app": "com.gilt.android",
+      "category": "Shopping",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\69323.jpg"
+    },
+    {
+      "screen_id": 50375,
+      "score": 0.6598738921442475,
+      "rank": 4,
+      "rank_bm25": 35,
+      "rank_clip": 3,
+      "caption_main": "check out page of a food delivery app",
+      "app": "com.postmates.android",
+      "category": "Food & Drink",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\50375.jpg"
+    },
+    {
+      "screen_id": 69288,
+      "score": 0.6451600193361942,
+      "rank": 5,
+      "rank_bm25": 13,
+      "rank_clip": 6,
+      "caption_main": "checkout page of an ecommerce website",
+      "app": "com.main.gopuff",
+      "category": "Lifestyle",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\69288.jpg"
+    }
+  ],
+  "settings page with toggle switches": [
+    {
+      "screen_id": 49534,
+      "score": 0.6,
+      "rank": 1,
+      "rank_bm25": null,
+      "rank_clip": 1,
+      "caption_main": "display of a news app with settings option",
+      "app": "com.yinzcam.nfl.saints",
+      "category": "Sports",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\49534.jpg"
+    },
+    {
+      "screen_id": 40778,
+      "score": 0.5883331189982793,
+      "rank": 2,
+      "rank_bm25": null,
+      "rank_clip": 2,
+      "caption_main": "page displaying different options to set theme in settings",
+      "app": "com.instapaper.android",
+      "category": "News & Magazines",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\40778.jpg"
+    },
+    {
+      "screen_id": 6408,
+      "score": 0.4897657996135457,
+      "rank": 3,
+      "rank_bm25": null,
+      "rank_clip": 3,
+      "caption_main": "display of settings page",
+      "app": "jp.gmomedia.coordisnap",
+      "category": "Lifestyle",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\6408.jpg"
+    },
+    {
+      "screen_id": 40781,
+      "score": 0.4862906415889227,
+      "rank": 4,
+      "rank_bm25": null,
+      "rank_clip": 4,
+      "caption_main": "display of a settings page",
+      "app": "com.instapaper.android",
+      "category": "News & Magazines",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\40781.jpg"
+    },
+    {
+      "screen_id": 51351,
+      "score": 0.4,
+      "rank": 5,
+      "rank_bm25": 1,
+      "rank_clip": null,
+      "caption_main": "display of page showing various videos in video streaming app",
+      "app": "sg.mediacorp.android",
+      "category": "Entertainment",
+      "image_path": "C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\51351.jpg"
+    }
+  ]
+}

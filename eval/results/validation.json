@@ -1,0 +1,175 @@
+{
+  "database_rows": 22417,
+  "splits": {
+    "train": 15743,
+    "val": 2364,
+    "test": 4310
+  },
+  "metadata_populated": true,
+  "clustered_rows": 22417,
+  "embedding_checks": {
+    "b32_pad": {
+      "shape": [
+        22417,
+        512
+      ],
+      "max_norm_error": 1.1920928955078125e-07,
+      "dtype": "float32",
+      "ids_match": true
+    },
+    "b32_crop": {
+      "shape": [
+        22417,
+        512
+      ],
+      "max_norm_error": 1.1920928955078125e-07,
+      "dtype": "float32",
+      "ids_match": true
+    },
+    "b32_pad_semantic": {
+      "shape": [
+        22417,
+        512
+      ],
+      "max_norm_error": 1.7881393432617188e-07,
+      "dtype": "float32",
+      "ids_match": true
+    },
+    "l14_pad": {
+      "shape": [
+        22417,
+        768
+      ],
+      "max_norm_error": 1.1920928955078125e-07,
+      "dtype": "float32",
+      "ids_match": true
+    }
+  },
+  "index_checks": {
+    "b32_pad_all": 22417,
+    "b32_pad_val": 2364,
+    "b32_pad_test": 4310,
+    "b32_crop_all": 22417,
+    "b32_crop_val": 2364,
+    "b32_crop_test": 4310,
+    "b32_pad_semantic_all": 22417,
+    "b32_pad_semantic_val": 2364,
+    "b32_pad_semantic_test": 4310,
+    "l14_pad_all": 22417,
+    "l14_pad_val": 2364,
+    "l14_pad_test": 4310
+  },
+  "figure_checks": {
+    "recall_at_k": {
+      "size": [
+        3570,
+        1768
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    "alpha_sweep_val": {
+      "size": [
+        2670,
+        1469
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    "recall_by_category": {
+      "size": [
+        3870,
+        2068
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    "silhouette_vs_k": {
+      "size": [
+        2670,
+        1471
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    "tsne_clusters": {
+      "size": [
+        3844,
+        2371
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    "cluster_montage": {
+      "size": [
+        960,
+        2500
+      ],
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    }
+  },
+  "cli": {
+    "login screen with google button": {
+      "returncode": 0,
+      "seconds": 11.053731000050902,
+      "ids": [
+        3108,
+        33336,
+        58424,
+        21496,
+        15325
+      ]
+    },
+    "shopping cart with checkout button": {
+      "returncode": 0,
+      "seconds": 10.989309000084177,
+      "ids": [
+        4619,
+        7333,
+        69288,
+        19461,
+        62411
+      ]
+    },
+    "settings page with toggle switches": {
+      "returncode": 0,
+      "seconds": 11.04759360011667,
+      "ids": [
+        24789,
+        49534,
+        51351,
+        40778,
+        51350
+      ]
+    }
+  },
+  "api_smoke": {
+    "image_self_in_top10": true,
+    "category_filter": true,
+    "app_filter": true,
+    "absent_category_empty": true
+  },
+  "pytest": "67 passed in 9.89s",
+  "cache_rerun_seconds": 5.8337329,
+  "cache_hits": {
+    "embeddings": 4,
+    "indexes": 12,
+    "model_loaded": false
+  },
+  "compileall_returncode": 0,
+  "figures_visually_checked": true,
+  "git_diff_check_returncode": 0
+}

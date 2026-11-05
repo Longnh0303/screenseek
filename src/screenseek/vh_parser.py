@@ -50,6 +50,11 @@ def component_type(node: dict[str, Any]) -> str:
             simple_name = class_name.rsplit(".", 1)[-1]
             if simple_name in COMPONENT_TYPES:
                 return COMPONENT_TYPES[simple_name]
+    if any(
+        isinstance(class_name, str) and ("Layout" in class_name or "ViewGroup" in class_name)
+        for class_name in [node.get("class"), *ancestors]
+    ):
+        return "Layout"
     return "Other"
 
 

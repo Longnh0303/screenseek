@@ -16,6 +16,15 @@ và EDA khi có view hierarchy bắt buộc.
   hàm tra cứu; `stats.py` sinh thống kê mô tả và biểu đồ tĩnh.
 - Các phase sau có thể bổ sung BM25, CLIP/FAISS, Reciprocal Rank Fusion,
   Gradio và chatbot LLM. Không triển khai các chức năng này trong Phase 1.
+- Phase 2: `embed.py` encode CLIP B-32 pad/crop, L-14 pad và semantic B-32;
+  `index.py` lưu FlatIP theo gallery và benchmark HNSW; `lexical.py` chỉ lập
+  chỉ mục `ui_text` + `play_store_name`, tuyệt đối không dùng caption.
+- `search.py` cung cấp `SearchEngine`, RRF và weighted fusion; `evaluation.py`
+  chọn model/alpha chỉ trên val rồi đánh giá toàn bộ caption test;
+  `clustering.py` chọn K bằng silhouette và cập nhật `cluster_id`.
+- Schema Phase 2 thêm `category`, `play_store_name`, `cluster_id` bằng migration
+  idempotent. Upsert dataset giữ nguyên `cluster_id`. Cache embedding/index
+  kiểm tra fingerprint và thứ tự ID trước khi sử dụng lại.
 
 ## Cấu trúc thư mục
 
@@ -37,6 +46,8 @@ và EDA khi có view hierarchy bắt buộc.
 - View hierarchy thiếu hoặc rỗng là điều kiện STOP bắt buộc sau bước kiểm tra.
   Không tự tạo view hierarchy, không thay bằng OCR, caption hay dataset khác.
 - Không triển khai embedding, search, chatbot hoặc UI trong Phase 1.
+- Phase 2 cho phép embedding, index, search, đánh giá và phân cụm; vẫn không
+  triển khai chatbot hoặc UI. Caption chỉ dùng truy vấn đánh giá và mô tả cụm.
 
 ### Quy ước ngôn ngữ (bổ sung — áp dụng cho Phase 1 và mọi phase sau)
 > Phần này thay thế mọi chỉ dẫn ngôn ngữ trước đó trong spec (ví dụ "English labels" ở Step 4).
@@ -61,3 +72,11 @@ và EDA khi có view hierarchy bắt buộc.
   ngôn ngữ; chuyển tài liệu, docstring và nhãn biểu đồ sang tiếng Việt; dùng
   DejaVu Sans; chạy lại pytest và sinh EDA/ba biểu đồ từ SQLite sẵn có, không
   tải lại dataset, không đổi logic dữ liệu hoặc schema DB.
+- Phase 2 (2026-11-06, Asia/Bangkok): migration category/play_store_name/
+  cluster_id và ánh xạ Layout; build lại đủ 22.417 bản ghi, bỏ qua 44.834 ảnh.
+  Đã encode B-32 pad/crop, L-14 pad và semantic B-32 pad; tạo FlatIP, BM25,
+  SearchEngine RRF/weighted, benchmark HNSW và đánh giá đủ 21.550 caption test.
+  Val chọn L-14 pad, alpha 0,6; test R@10: RRF 35,82%, weighted 38,47%.
+  K-means chọn K=10, silhouette 0,012391 trên 5.000 mẫu; cập nhật mọi cluster_id.
+  Xem `docs/tasks/phase2_report.md`, `docs/eval_results.md`, `docs/clusters.md`;
+  không triển khai chatbot/UI và không commit.
