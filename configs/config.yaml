@@ -1,0 +1,41 @@
+paths:
+  project_root: ..
+  raw: data/raw
+  hub_cache: data/raw/hub
+  datasets_cache: data/raw/datasets
+  images: data/images
+  images_semantic: data/images_semantic
+  database: data/db/screenseek.db
+  inspection_report: docs/data_inspection.md
+  inspection_evidence: data/raw/inspection.json
+  build_summary: data/raw/build_summary.json
+  parser_fixtures: tests/fixtures
+  stats_report: docs/data_stats.md
+  figures: report/figures
+  caption_length_figure: report/figures/caption_length_hist.png
+  component_figure: report/figures/component_distribution.png
+  ui_text_length_figure: report/figures/ui_text_length_hist.png
+dataset:
+  name: rootsautomation/RICO-Screen2Words
+  revision: fcd10c2cda2538ed71b1028984675fa29854283b
+  splits: [train, val, test]
+  inspection_samples_per_split: 3
+images:
+  longest_side: 1024
+  jpeg_quality: 90
+build:
+  workers: 8
+  batch_size: 64
+parser:
+  max_ui_text_chars: 2000
+database:
+  commit_every: 250
+figures:
+  dpi: 300
+  top_components: 20
+  top_apps: 15
+  size: [10, 6]
+  histogram_bins: 40
+  color: '#35789a'
+  font_family: DejaVu Sans
+seed: 42
