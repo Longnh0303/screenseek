@@ -14,7 +14,7 @@ def main() -> None:
     """In bản tóm tắt JSON kết quả để kiểm tra và tích hợp."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("query")
-    parser.add_argument("--mode", choices=["hybrid", "bm25", "clip", "weighted"], default="hybrid")
+    parser.add_argument("--mode", choices=["hybrid", "rrf", "bm25", "clip", "weighted"], default="hybrid")
     parser.add_argument("-k", type=int, default=10)
     parser.add_argument("--gallery", choices=["all", "test"], default="all")
     parser.add_argument("--category")

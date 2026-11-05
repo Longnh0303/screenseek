@@ -1,0 +1,26 @@
+{
+  "url": "http://127.0.0.1:7860",
+  "viewport": [
+    1440,
+    900
+  ],
+  "device_scale_factor": 2,
+  "browser": "145.0.7632.6",
+  "screenshots": [
+    "ui_text_search.png",
+    "ui_image_search.png",
+    "ui_chatbot.png",
+    "ui_about.png"
+  ],
+  "console_errors": [],
+  "failed_http_responses": [],
+  "chat_transcript": "Tìm cho tôi vài màn hình đăng nhập bằng Google\n\n[#33302] — Ứng viên màn hình đăng nhập cho ứng dụng mua sắm, có nút \"Sign in with Google\".\n[#63831] — Ứng viên màn hình đăng nhập cho ứng dụng thời tiết, có nút \"Sign in\".\n[#21496] — Ứng viên màn hình đăng nhập cho ứng dụng mạng xã hội, có nút \"Login with Google\".\n[#33336] — Ứng viên màn hình đăng nhập cho ứng dụng mua sắm, có nút \"Login with Google\".\n[#22253] — Ứng viên màn hình đăng nhập cho ứng dụng sự kiện, có nút \"Login with Google+\".\n\nKết luận: Tất cả các ứng viên đều có nút đăng nhập bằng Google, phù hợp với yêu cầu của bạn.\n\nMàn hình thứ 2 có những thành phần gì?\n\nMàn hình thứ 2 [#63831] có các thành phần sau: 3 Button (nút), 1 TextView (văn bản). Tổng cộng có 9 node hiển thị.\n\nSo sánh màn hình 1 và 3\n\nMàn hình\tỨng dụng\tThành phần\tTổng số node hiển thị\n1\tcom.target.socsav\tToolbar (1), TextView (4), ImageButton (1), Button (3)\t21\n3\tit.immobiliare.android\tToolbar (1), TextView (2), ImageButton (1), Button (4), EditText (2)\t27\n\nKết luận: Màn hình 1 có ít thành phần hơn và tổng số node hiển thị thấp hơn so với màn hình 3.\n\nMàn hình tham chiếu: [#33302], [#21496].",
+  "flows": [
+    "text_search_and_detail",
+    "image_upload_search_and_detail",
+    "chat_search_detail_compare",
+    "reset_session",
+    "chat_image_upload_and_search",
+    "about_results"
+  ]
+}

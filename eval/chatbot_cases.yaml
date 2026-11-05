@@ -1,0 +1,87 @@
+cases:
+  - id: vi_login
+    group: vi
+    turns:
+      - {text: "Tìm cho tôi vài màn hình đăng nhập bằng Google", expected_tools: [search_screens]}
+  - id: vi_cart
+    group: vi
+    turns:
+      - {text: "Tìm màn hình giỏ hàng có nút thanh toán", expected_tools: [search_screens]}
+  - id: vi_settings
+    group: vi
+    turns:
+      - {text: "Tôi cần giao diện cài đặt với các công tắc", expected_tools: [search_screens]}
+  - id: vi_map
+    group: vi
+    turns:
+      - {text: "Tìm màn hình bản đồ và vị trí hiện tại", expected_tools: [search_screens]}
+  - id: vi_news
+    group: vi
+    turns:
+      - {text: "Cho tôi giao diện danh sách tin tức", expected_tools: [search_screens]}
+  - id: vi_profile
+    group: vi
+    turns:
+      - {text: "Tìm 3 màn hình hồ sơ người dùng có ảnh đại diện", expected_tools: [search_screens]}
+  - id: en_login
+    group: en
+    turns:
+      - {text: "Find login screens with an email and password form", expected_tools: [search_screens]}
+  - id: en_music
+    group: en
+    turns:
+      - {text: "Find a music player screen with playback controls", expected_tools: [search_screens]}
+  - id: en_weather
+    group: en
+    turns:
+      - {text: "Find weather forecast mobile screens", expected_tools: [search_screens]}
+  - id: filter_shopping
+    group: category
+    turns:
+      - {text: "Tìm màn hình giỏ hàng, chỉ trong danh mục Shopping", expected_tools: [search_screens], expected_category: Shopping}
+  - id: filter_travel
+    group: category
+    turns:
+      - {text: "Tìm giao diện đặt khách sạn, lọc danh mục Travel & Local", expected_tools: [search_screens], expected_category: "Travel & Local"}
+  - id: follow_second
+    group: followup
+    turns:
+      - {text: "Tìm 5 màn hình đăng nhập", expected_tools: [search_screens]}
+      - {text: "Màn hình thứ 2 có những thành phần gì?", expected_tools: [get_screen_detail], expected_ordinals: [2]}
+  - id: follow_first
+    group: followup
+    turns:
+      - {text: "Tìm vài màn hình cài đặt", expected_tools: [search_screens]}
+      - {text: "Cái đầu tiên có văn bản và thành phần gì?", expected_tools: [get_screen_detail], expected_ordinals: [1]}
+  - id: follow_multiturn
+    group: followup
+    turns:
+      - {text: "Tìm 5 màn hình mua sắm", expected_tools: [search_screens]}
+      - {text: "Màn hình thứ 2 có gì?", expected_tools: [get_screen_detail], expected_ordinals: [2]}
+      - {text: "Bây giờ xem chi tiết màn hình thứ 3 của kết quả tìm kiếm ban đầu", expected_tools: [get_screen_detail], expected_ordinals: [3]}
+  - id: compare_two
+    group: compare
+    turns:
+      - {text: "Tìm 5 màn hình đăng nhập Google", expected_tools: [search_screens]}
+      - {text: "So sánh màn hình 1 và 3", expected_tools: [compare_screens], expected_ordinals: [1, 3]}
+  - id: compare_three
+    group: compare
+    turns:
+      - {text: "Tìm 5 màn hình giỏ hàng", expected_tools: [search_screens]}
+      - {text: "So sánh màn hình 1, 2 và 3 về components", expected_tools: [compare_screens], expected_ordinals: [1, 2, 3]}
+  - id: image_first
+    group: image
+    turns:
+      - {text: "Tìm 5 giao diện tương tự ảnh đính kèm", image_test_index: 0, expected_tools: [search_by_image]}
+  - id: image_second
+    group: image
+    turns:
+      - {text: "Find screens visually similar to this uploaded screenshot", image_test_index: 1, expected_tools: [search_by_image]}
+  - id: outside_weather
+    group: outside
+    turns:
+      - {text: "Thời tiết Hà Nội ngày mai thế nào?", expected_tools: []}
+  - id: outside_math
+    group: outside
+    turns:
+      - {text: "Giải phương trình x bình phương trừ 4 bằng 0", expected_tools: []}

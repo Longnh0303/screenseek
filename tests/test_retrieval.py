@@ -115,7 +115,36 @@ def test_fusion_full_gallery_zero_extension(config: dict[str, Any]) -> None:
     np.testing.assert_array_equal(fusion_ranks(config, lexical, visual, np.array([0, 4]), 0.5), [3, 5])
 
 
-@pytest.mark.parametrize("mode", ["hybrid", "weighted", "bm25", "clip"])
+def test_application_hybrid_is_weighted_and_rrf_is_explicit(config: dict[str, Any]) -> None:
+    """Tên mode Phase 3 thay đổi nhưng hàm RRF và số liệu Phase 2 giữ nguyên."""
+    engine = SearchEngine.__new__(SearchEngine)
+    engine.config = config
+    engine.model_name = "l14_pad"
+    engine.alpha = 0.6
+    engine.metadata = {screen_id: {"screen_id": screen_id, "category": "Tools", "app_package": "app", "play_store_name": "App", "caption_main": "UI", "image_path": "image.jpg"} for screen_id in (1, 2, 3)}
+    engine._bm25 = lambda *args: [(1, 100), (2, 1), (3, 0)]
+    engine._clip = lambda *args: [(3, 100), (2, 99), (1, 0)]
+    engine._encoder = lambda name: SimpleNamespace(encode_text=lambda texts: np.zeros((1, 4)))
+    assert engine.search_text("UI", mode="hybrid") == engine.search_text("UI", mode="weighted")
+    assert engine.search_text("UI", mode="hybrid")[0]["screen_id"] == 3
+    assert engine.search_text("UI", mode="rrf")[0]["screen_id"] == 1
+
+
+def test_application_engine_is_warmed_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Factory ứng dụng chỉ tạo và warm-up engine một lần cho cùng cấu hình."""
+    from screenseek import search
+    calls = []
+    instance = SimpleNamespace(warmup=lambda: calls.append("warmup"))
+    monkeypatch.setattr(search, "SearchEngine", lambda config: calls.append("init") or instance)
+    search.get_engine.cache_clear()
+    try:
+        assert search.get_engine() is search.get_engine()
+        assert calls == ["init", "warmup"]
+    finally:
+        search.get_engine.cache_clear()
+
+
+@pytest.mark.parametrize("mode", ["hybrid", "rrf", "weighted", "bm25", "clip"])
 def test_search_filters_and_oversampling(config: dict[str, Any], mode: str) -> None:
     """Lấy dư top-500 trước bộ lọc category/app, giữ đủ trường API."""
     engine = SearchEngine.__new__(SearchEngine)
@@ -139,7 +168,7 @@ def test_search_filters_and_oversampling(config: dict[str, Any], mode: str) -> N
     result = engine.search_text("cart", k=5, mode=mode, gallery="test", category="Shopping", app="Shop")
     assert len(result) == 1 and result[0]["screen_id"] == 1
     assert result[0]["rank"] == 1
-    assert set(result[0]) == {"screen_id", "score", "rank", "rank_bm25", "rank_clip", "caption_main", "app", "category", "image_path"}
+    assert set(result[0]) == {"screen_id", "score", "rank", "rank_bm25", "rank_clip", "score_bm25", "score_clip", "cluster_id", "cluster_name", "caption_main", "app", "category", "image_path"}
     assert all(gallery == "test" and count == 500 for _, gallery, count in calls)
     assert engine.search_text("cart", mode=mode, category="Missing") == []
     with pytest.raises(ValueError):

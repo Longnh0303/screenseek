@@ -25,6 +25,16 @@ và EDA khi có view hierarchy bắt buộc.
 - Schema Phase 2 thêm `category`, `play_store_name`, `cluster_id` bằng migration
   idempotent. Upsert dataset giữ nguyên `cluster_id`. Cache embedding/index
   kiểm tra fingerprint và thứ tự ID trước khi sử dụng lại.
+- Phase 3: `get_engine()` cache singleton và warm-up gallery all; mode `hybrid`
+  là weighted α=0,6 với L-14 pad, `rrf` tách riêng. Khóa `hybrid` trong kết quả
+  Phase 2 vẫn là RRF, không đổi số liệu đã lưu.
+- `chatbot.py` dùng OpenAI function calling có schema chặt, tối đa bốn vòng tool,
+  prompt `prompts/system_vi.md`; state lịch sử/ảnh/last_results riêng từng phiên.
+  Tool chi tiết/so sánh chỉ nhận ID trong last_results, bỏ Layout/Other; không gửi
+  đường dẫn ảnh cục bộ cho model. Log telemetry không có key hoặc base64 ảnh.
+- `app.py` cung cấp bốn tab Gradio; `scripts/run_app.py` chỉ mở localhost mặc định.
+  `eval/chatbot_eval.py` đánh giá 20 kịch bản thật; `phase3_evaluation.py` bổ sung
+  same-app retrieval và paired screen-block bootstrap từ cache Phase 2.
 
 ## Cấu trúc thư mục
 
@@ -48,6 +58,9 @@ và EDA khi có view hierarchy bắt buộc.
 - Không triển khai embedding, search, chatbot hoặc UI trong Phase 1.
 - Phase 2 cho phép embedding, index, search, đánh giá và phân cụm; vẫn không
   triển khai chatbot hoặc UI. Caption chỉ dùng truy vấn đánh giá và mô tả cụm.
+- Phase 3 cho phép app và trợ lý theo `docs/tasks/phase3.md`; caption có thể hiển
+  thị trong panel/tool chi tiết, nhưng tuyệt đối không dùng caption lập BM25.
+  Khi chạy app để kiểm thử/chụp ảnh, phải tắt server do mình tạo sau khi xong.
 
 ### Quy ước ngôn ngữ (bổ sung — áp dụng cho Phase 1 và mọi phase sau)
 > Phần này thay thế mọi chỉ dẫn ngôn ngữ trước đó trong spec (ví dụ "English labels" ở Step 4).
@@ -80,3 +93,11 @@ và EDA khi có view hierarchy bắt buộc.
   K-means chọn K=10, silhouette 0,012391 trên 5.000 mẫu; cập nhật mọi cluster_id.
   Xem `docs/tasks/phase2_report.md`, `docs/eval_results.md`, `docs/clusters.md`;
   không triển khai chatbot/UI và không commit.
+- Phase 3 (2026-11-06, Asia/Bangkok): hoàn thành ứng dụng Gradio bốn tab, engine
+  singleton L-14 pad / weighted α=0,6, trợ lý gpt-4o-mini với năm tool và state
+  riêng từng phiên. Đánh giá 20 kịch bản/26 lượt thật; có kiểm thử client giả,
+  xử lý thiếu ảnh/key/lỗi API, citation và giới hạn vòng tool. Đã đo latency
+  50 truy vấn/mode trên gallery 22.417 màn hình; tạo bốn ảnh bằng Chromium headless
+  1440×900, DPR=2. Bước 0 làm sau cùng: 3.864 truy vấn same-app, bootstrap ghép cặp
+  1.000 lần theo 4.310 màn hình/năm caption, đổi tên cụm 1. Giữ nguyên kết quả
+  Phase 2 và semantic âm tính. Xem `docs/tasks/phase3_report.md`; không commit.

@@ -85,7 +85,7 @@
     },
     {
       "cluster_id": 1,
-      "name": "Chào mừng và đăng nhập",
+      "name": "Chào mừng / giới thiệu ứng dụng",
       "screens": 1810,
       "keywords": [
         "page",

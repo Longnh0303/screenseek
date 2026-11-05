@@ -86,3 +86,41 @@ Truy vấn là 4.310 ảnh semantic test; gallery là ảnh chụp test, CLIP B-
 | BM25 đúng, CLIP sai | screen showing options in extras | 256 | 1 | 17 | extras, screen | Caption trùng từ hiển thị/tên app; CLIP có thể nhầm các bố cục thị giác tương tự. Đây là giả thuyết, không phải kết luận nhân quả. |
 
 Đúng/sai ở phần (c) được định nghĩa theo top-10. Những nguyên nhân trên là diễn giải dự đoán, không suy ra nhân quả từ metric. Các category giữ nguyên tên trong dữ liệu nguồn; mọi nhãn thuyết minh dùng tiếng Việt.
+
+## Bổ sung Phase 3
+
+### Image → Image cùng ứng dụng
+
+3,864 truy vấn hợp lệ, 808 app có ≥2 màn hình test. Gallery mỗi truy vấn có 4,309 ảnh test, loại chính truy vấn. Liên quan khi cùng app_package.
+P@k lấy số ảnh liên quan chia k; AP@10 lấy tổng precision tại hạng liên quan chia min(số ảnh liên quan trong gallery, 10). Baseline ngẫu nhiên là kỳ vọng giải tích của hoán vị không hoàn lại, không có self-match.
+
+| Phương pháp | P@5 | P@10 | mAP@10 |
+| --- | --- | --- | --- |
+| b32_pad | 0.187371 | 0.117883 | 0.177297 |
+| l14_pad | 0.294048 | 0.193142 | 0.299381 |
+| random_analytic | 0.001472 | 0.001472 | 0.000748 |
+
+Đây là giao thức ảnh chụp → ảnh chụp cùng app, khác semantic → screenshot. Kết quả semantic âm tính ở phần Phase 2 và results.json được giữ nguyên, không thay thế bằng bảng này.
+
+### Bootstrap ghép cặp theo màn hình
+
+Resample 4,310 màn hình test kèm đủ năm caption/màn hình; 1,000 lần, seed 42, CI percentile 95%. Cùng các mẫu bootstrap cho mọi phương pháp và hiệu. Không chọn lại model/alpha trên test.
+
+| Phương pháp | R@10 [CI 95%] | MRR [CI 95%] |
+| --- | --- | --- |
+| bm25 | 0.247981 [0.239719, 0.256102] | 0.151840 [0.145923, 0.157889] |
+| l14_pad | 0.339072 [0.329557, 0.349513] | 0.198459 [0.191904, 0.205249] |
+| rrf | 0.358237 [0.349370, 0.368075] | 0.221811 [0.214834, 0.228878] |
+| weighted | 0.384733 [0.375265, 0.395037] | 0.238238 [0.231428, 0.245749] |
+
+| Hiệu ghép cặp | Δ R@10 [CI 95%] | Δ MRR [CI 95%] |
+| --- | --- | --- |
+| weighted_minus_l14_pad | 0.045661 [0.041205, 0.050302] | 0.039779 [0.036355, 0.043102] |
+| weighted_minus_bm25 | 0.136752 [0.129048, 0.144734] | 0.086398 [0.080805, 0.092134] |
+
+- weighted_minus_l14_pad: R@10: CI không chứa 0, cải thiện có ý nghĩa theo giao thức bootstrap này; MRR: CI không chứa 0, cải thiện có ý nghĩa theo giao thức bootstrap này.
+- weighted_minus_bm25: R@10: CI không chứa 0, cải thiện có ý nghĩa theo giao thức bootstrap này; MRR: CI không chứa 0, cải thiện có ý nghĩa theo giao thức bootstrap này.
+
+Giới hạn: giả định các màn hình là block độc lập; các màn hình cùng app có thể tương quan. Chưa bootstrap theo app và không hiệu chỉnh kiểm định nhiều so sánh.
+Tên cụm 1 được đổi thành **Chào mừng / giới thiệu ứng dụng**; không chạy lại K-means hoặc sửa cluster_id.
+Trong JSON Phase 2, khóa hybrid vẫn có nghĩa RRF; từ Phase 3, mode hybrid của ứng dụng là weighted, mode rrf là RRF. Các số liệu Phase 2 không đổi.

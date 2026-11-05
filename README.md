@@ -1,7 +1,64 @@
 # ScreenSeek
 
 Tiểu dự án truy hồi ảnh chụp màn hình giao diện di động. Phase 1 thiết lập môi
-trường và kiểm tra dataset trước khi chuẩn bị dữ liệu.
+trường và kiểm tra dataset trước khi chuẩn bị dữ liệu. Phase 2 bổ sung lõi truy
+hồi và đánh giá; Phase 3 cung cấp ứng dụng Gradio và trợ lý hội thoại tiếng Việt.
+
+## Chạy ứng dụng Phase 3
+
+Điều kiện: đã có SQLite, ảnh, embedding/index và BM25 của Phase 2. Không cần tải
+lại dataset hoặc encode lại. Dùng Python 3.11 trong `.venv` do uv tạo:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python scripts/run_app.py
+```
+
+Mở `http://127.0.0.1:7860`. Nhấn Ctrl+C để dừng server sau khi dùng; chỉ thêm
+`--share` nếu thực sự muốn mở liên kết công khai. Bốn tab:
+
+- **Tìm bằng văn bản:** mô tả tiếng Anh, Hybrid/RRF/BM25/CLIP, k=5–30, lọc category
+  và package/tên app chính xác. Chọn ảnh để xem năm caption, UI text, components,
+  tên cụm và hạng/điểm hai nhánh; có nút xem ảnh toàn màn hình.
+- **Tìm bằng ảnh:** tải ảnh hoặc chọn một trong ba ảnh test ví dụ; dùng CLIP L-14 pad.
+- **Trợ lý:** viết tiếng Việt hoặc đính kèm ảnh; thử tìm đăng nhập Google → hỏi
+  "Màn hình thứ 2 có gì?" → "So sánh màn hình 1 và 3". Số thứ tự luôn trỏ vào
+  lượt tìm gần nhất, không đổi khi hỏi chi tiết/so sánh. Nút cuộc trò chuyện mới
+  xóa lịch sử, danh sách ID và ảnh của riêng phiên đó.
+- **Giới thiệu:** mô tả hệ thống và bảng kết quả đọc từ `eval/results/results.json`.
+
+Đặt `OPENAI_API_KEY` trong `.env` (không commit); model `gpt-4o-mini`, temperature
+0,2 và giới hạn bốn vòng tool trong config. Hai tab tìm kiếm chạy cục bộ, không
+phụ thuộc key/API. Văn bản và ảnh trong tab Trợ lý được gửi đến OpenAI; không
+tải dữ liệu nhạy cảm. Log latency/tool/tham số/token ở `logs/` được gitignore,
+không lưu key hoặc base64 ảnh. Prompt nằm trong `prompts/system_vi.md`.
+
+### Đánh giá và tái lập bằng chứng
+
+```powershell
+python -m pytest -q
+python eval/chatbot_eval.py
+python scripts/08_latency.py
+python -m playwright install chromium
+python scripts/09_capture_ui.py
+python scripts/10_supplement_evaluation.py
+```
+
+- `chatbot_eval.py` gọi API thật cho 20 kịch bản/26 lượt, phát sinh chi phí;
+  ghi `eval/results/chatbot_eval.json` và transcript đầy đủ trong `docs/chatbot_eval.md`.
+  Giá trong config chỉ là giả định ước tính, không phải số tiền hóa đơn.
+- `08_latency.py` warm-up trước khi đo 50 truy vấn mỗi mode trên gallery all;
+  ghi mẫu thô vào `eval/results/latency.json` và bảng `docs/latency.md`. Dừng app
+  và tác vụ GPU khác trước khi đo để giảm nhiễu.
+- `09_capture_ui.py` tự khởi động app, dùng Chromium headless 1440×900, DPR=2,
+  chụp bốn PNG ở `report/figures/` và luôn dừng cây tiến trình server khi xong,
+  kể cả khi thao tác lỗi. Mặc định yêu cầu cổng trống; tùy chọn
+  `--existing-server` không sở hữu server, người chạy phải tự dừng server đó.
+- `10_supplement_evaluation.py` làm Bước 0 sau cùng: đọc cache có kiểm tra
+  fingerprint/ID, đánh giá cùng app, bootstrap theo block năm caption, đổi tên
+  cụm 1. Không encode/chạy K-means lại hoặc thay kết quả semantic âm tính Phase 2.
+
+Các script đều nhận `--config`. Báo cáo nghiệm thu: `docs/tasks/phase3_report.md`.
 
 ## Thiết lập môi trường (Windows PowerShell)
 
@@ -12,8 +69,8 @@ uv pip install -r requirements.txt
 python -c "import torch; print(torch.cuda.is_available())"
 ```
 
-`requirements.txt` ghim torch/torchvision CUDA 12.6 và dependency của Phase 1.
-Sao chép `.env.example` thành `.env` nếu cần ở phase sau; bước kiểm tra không
+`requirements.txt` ghim torch/torchvision CUDA 12.6 và dependency các phase.
+Sao chép `.env.example` thành `.env` để dùng trợ lý; bước kiểm tra dataset không
 cần OpenAI API key. Đường dẫn và tham số nằm trong `configs/config.yaml`, tương
 đối theo thư mục gốc dự án. Các script nhận `--config` để chọn cấu hình khác.
 
@@ -100,7 +157,7 @@ Các module nằm trong `src/screenseek/`. Test gồm ba view hierarchy thực
 component, hàm SQLite, kiểm tra offline toàn trình thu nhỏ và idempotence.
 Test ngôn ngữ đối chiếu nhãn biểu đồ và glyph tiếng Việt của DejaVu Sans.
 Phase 1 không triển khai embedding, indexing/search, chatbot hoặc UI.
-Phase 2 bổ sung lõi truy hồi bên dưới, vẫn chưa triển khai chatbot/UI.
+Phase 2 chỉ bổ sung lõi truy hồi bên dưới; chatbot/UI được triển khai ở Phase 3.
 
 ## Phase 2 — index, tìm kiếm, đánh giá và phân cụm
 
@@ -150,15 +207,18 @@ python scripts/search_cli.py "login" --mode clip --gallery test --category Commu
 
 `SearchEngine(config=None)` nạp metadata một lần và nạp lười model/index theo
 gallery; tái sử dụng cùng instance trong Phase 3. `search_text` có mode `bm25`,
-`clip`, `hybrid` (RRF), và `weighted`; `gallery` là `all` hoặc `test`. Bộ lọc
+`clip`, `hybrid` (weighted từ Phase 3), `rrf` và bí danh `weighted`; `gallery` là
+`all` hoặc `test`. Trong JSON kết quả Phase 2, khóa `hybrid` vẫn là RRF, không
+đổi số liệu lịch sử. Bộ lọc
 `category` khớp chính xác, `app` nhận package hoặc tên Play Store. Bộ lọc lấy
 dư top-500 mỗi nhánh rồi lọc, nên có thể trả ít hơn k khi ít ứng viên phù hợp.
 `search_image` nhận PIL hoặc đường dẫn và chỉ hỗ trợ mode `clip`: không tự
 sinh OCR/caption để ép ảnh vào BM25. Kết quả gồm ID, điểm, hạng, hạng từng
-nhánh, caption đầu tiên, package, category và đường dẫn ảnh tuyệt đối.
+nhánh, điểm từng nhánh, caption đầu tiên, package, category, cluster_id,
+cluster_name và đường dẫn ảnh tuyệt đối. Payload gửi cho model không có đường dẫn cục bộ.
 
-Mọi tham số điều chỉnh nằm trong `configs/config.yaml`. Trước khi có kết quả
-đánh giá, API dùng B-32 pad; sau đánh giá dùng model chọn trên val trong
+Mọi tham số điều chỉnh nằm trong `configs/config.yaml`. Mặc định ứng dụng là
+L-14 pad và α=0,6, theo lựa chọn trên val trong
 `eval/results/selection.json`. Cache BM25 là pickle **chỉ từ dự án tự tạo**,
 không nạp tệp pickle không tin cậy. Dữ liệu, trọng số và index không đưa vào Git.
 

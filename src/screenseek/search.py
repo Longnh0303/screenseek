@@ -1,6 +1,7 @@
 """API tìm kiếm dùng chung cho CLI và Phase 3, hỗ trợ fusion và bộ lọc."""
 
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -56,11 +57,20 @@ class SearchEngine:
         self.metadata = {row["screen_id"]: row for row in self.rows}
         selection_path = config["paths"]["evaluation"] / "selection.json"
         selection = json.loads(selection_path.read_text(encoding="utf-8")) if selection_path.exists() else {}
-        self.model_name = selection.get("best_clip", config["search"]["default_model"])
-        self.alpha = selection.get("alpha", config["search"]["default_alpha"])
+        self.model_name = config["search"].get("default_model", selection.get("best_clip", "l14_pad"))
+        self.alpha = config["search"].get("default_alpha", selection.get("alpha", 0.6))
         self.encoders: dict[str, ClipEncoder] = {}
         self.vector_indexes: dict[tuple[str, str], Any] = {}
         self.lexical_indexes: dict[str, Any] = {}
+        clusters_path = config["paths"]["evaluation"] / "clusters.json"
+        clusters = json.loads(clusters_path.read_text(encoding="utf-8")) if clusters_path.exists() else {}
+        self.cluster_names = {item["cluster_id"]: item["name"] for item in clusters.get("clusters", [])}
+
+    def warmup(self) -> None:
+        """Nạp model/chỉ mục gallery all và chạy cả hai đường truy vấn."""
+        self.search_text("login screen", k=1)
+        with Image.open(self.config["paths"]["project_root"] / self.rows[0]["image_path"]) as image:
+            self.search_image(image, k=1)
 
     def _validate(self, k: int, gallery: str) -> None:
         """Từ chối gallery ngoài giao thức và số kết quả không dương."""
@@ -95,6 +105,8 @@ class SearchEngine:
         """Lọc sau truy hồi lấy dư; trả đủ metadata và hạng mỗi nhánh."""
         lexical_ranks = {screen_id: rank for rank, (screen_id, _) in enumerate(bm25, 1)}
         clip_ranks = {screen_id: rank for rank, (screen_id, _) in enumerate(clip, 1)}
+        lexical_scores = dict(bm25)
+        clip_scores = dict(clip)
         output = []
         for screen_id, score in ranking:
             row = self.metadata[screen_id]
@@ -104,6 +116,9 @@ class SearchEngine:
                 continue
             output.append({"screen_id": screen_id, "score": score, "rank": len(output) + 1,
                            "rank_bm25": lexical_ranks.get(screen_id), "rank_clip": clip_ranks.get(screen_id),
+                           "score_bm25": lexical_scores.get(screen_id), "score_clip": clip_scores.get(screen_id),
+                           "cluster_id": row.get("cluster_id"),
+                           "cluster_name": getattr(self, "cluster_names", {}).get(row.get("cluster_id"), "Chưa phân cụm"),
                            "caption_main": row["caption_main"], "app": row["app_package"],
                            "category": row["category"], "image_path": str(self.config["paths"]["project_root"] / row["image_path"])})
             if len(output) == k:
@@ -111,16 +126,16 @@ class SearchEngine:
         return output
 
     def search_text(self, query: str, k: int = 10, mode: str = "hybrid", gallery: str = "all", category: str | None = None, app: str | None = None) -> list[dict[str, Any]]:
-        """Tìm bằng văn bản; hybrid mặc định là RRF, weighted là biến thể bổ sung."""
+        """Tìm văn bản; hybrid dùng weighted đã chọn trên val, rrf tách riêng."""
         self._validate(k, gallery)
-        if mode not in ("hybrid", "bm25", "clip", "weighted"):
+        if mode not in ("hybrid", "rrf", "bm25", "clip", "weighted"):
             raise ValueError("Unsupported text search mode")
         count = max(k, self.config["search"]["filter_candidates"] if category is not None or app is not None else self.config["search"]["candidates"])
         bm25 = self._bm25(query, gallery, count) if mode != "clip" else []
         clip = self._clip(self._encoder(self.model_name).encode_text([query])[0], self.model_name, gallery, count) if mode != "bm25" else []
-        if mode == "hybrid":
+        if mode == "rrf":
             ranking = rrf([bm25, clip], self.config["search"]["rrf_k"])
-        elif mode == "weighted":
+        elif mode in ("hybrid", "weighted"):
             ranking = weighted_fusion(bm25, clip, self.alpha)
         else:
             ranking = bm25 if mode == "bm25" else clip
@@ -139,3 +154,11 @@ class SearchEngine:
             vector = self._encoder(self.model_name).encode_image(image)
         clip = self._clip(vector, self.model_name, gallery, count)
         return self._results(clip, [], clip, k, category, app)
+
+
+@lru_cache(maxsize=1)
+def get_engine(config_path: Path | None = None) -> SearchEngine:
+    """Dùng chung một SearchEngine đã warm-up trong mỗi tiến trình ứng dụng."""
+    engine = SearchEngine(config_path)
+    engine.warmup()
+    return engine

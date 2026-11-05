@@ -1,0 +1,18 @@
+{
+  "source": "Đánh giá API thật lần đầu, trước sửa QA; không thuộc lượt đánh giá cuối.",
+  "user": "Tìm cho tôi vài màn hình đăng nhập bằng Google",
+  "answer": "Dưới đây là một số màn hình đăng nhập có nút đăng nhập bằng Google:\n\n1. **Màn hình 1**: Trang hiển thị thông tin đăng nhập với ứng dụng mạng xã hội.\n   - **App**: com.target.socsav\n   - **Danh mục**: Shopping\n   - ![Màn hình 1](C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\33302.jpg)\n\n2. **Màn hình 2**: Trang hiển thị đăng nhập cho ứng dụng thời tiết.\n   - **App**: com.audioguidia.myweather\n   - **Danh mục**: Weather\n   - ![Màn hình 2](C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\63831.jpg)\n\n3. **Màn hình 3**: Trang đăng nhập cho ứng dụng mạng xã hội.\n   - **App**: it.immobiliare.android\n   - **Danh mục**: Lifestyle\n   - ![Màn hình 3](C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\21496.jpg)\n\n4. **Màn hình 4**: Trang đăng nhập cho một ứng dụng mua sắm.\n   - **App**: com.banggood.client\n   - **Danh mục**: Shopping\n   - ![Màn hình 4](C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\33336.jpg)\n\n5. **Màn hình 5**: Hiển thị các tùy chọn để đăng nhập vào các ứng dụng xã hội.\n   - **App**: com.eventa.event\n   - **Danh mục**: Events\n   - ![Màn hình 5](C:\\Users\\LongNH\\Desktop\\screenseek\\data\\images\\22253.jpg)\n\nNếu bạn cần thêm thông tin chi tiết về bất kỳ màn hình nào, hãy cho tôi biết!",
+  "tools": [
+    {
+      "name": "search_screens",
+      "arguments": {
+        "query": "login screen with Google sign in button",
+        "k": 5,
+        "mode": "hybrid",
+        "category": null,
+        "app": null
+      }
+    }
+  ],
+  "issue": "Model chèn đường dẫn ảnh cục bộ và bỏ citation ID; UI có ảnh hỏng. Đã bỏ image_path khỏi tool payload, cấm markdown ảnh và bảo đảm citation ở hậu xử lý."
+}

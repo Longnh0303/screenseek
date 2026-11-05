@@ -32,7 +32,7 @@ def suggest_name(words: list[str]) -> str:
     tokens = set(words)
     specific_rules = [
         ("Cài đặt và danh sách", {"settings", "list"}),
-        ("Chào mừng và đăng nhập", {"welcome", "login", "log"}),
+        ("Chào mừng / giới thiệu ứng dụng", {"welcome", "login", "log"}),
         ("Đăng nhập và mạng xã hội", {"login", "social", "account"}),
         ("Tìm kiếm và màn hình trống", {"search", "blank"}),
         ("Tin tức và thể thao", {"news", "sports"}),
