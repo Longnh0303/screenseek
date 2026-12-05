@@ -69,6 +69,8 @@
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\sys}{\textsc{ScreenSeek}}
+\newcommand{\ptfull}{\tikz[baseline=-0.6ex]\fill (0,0) circle (0.75ex);}
+\newcommand{\ptpart}{\tikz[baseline=-0.6ex]\draw[line width=0.6pt] (0,0) circle (0.75ex);}
 % Chèn hình nếu đã có file, nếu chưa có thì vẽ khung giữ chỗ (để báo cáo luôn biên dịch được)
 \newcommand{\figOrTodo}[2][0.85\linewidth]{%
   \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%

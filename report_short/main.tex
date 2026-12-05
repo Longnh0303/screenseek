@@ -39,6 +39,7 @@
 \usepackage[shortlabels]{enumitem}
 \setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
 \usepackage{xcolor}
+\usepackage{tikz}
 \usepackage[numbers,sort&compress]{natbib}
 \setlength{\bibsep}{1pt}
 \usepackage{xurl}
@@ -49,6 +50,8 @@
 \renewcommand{\refname}{Tài liệu tham khảo}
 \renewcommand{\abstractname}{Tóm tắt}
 \newcommand{\code}[1]{\texttt{#1}}
+\providecommand{\ptfull}{\tikz[baseline=-0.6ex]\fill (0,0) circle (0.75ex);}
+\providecommand{\ptpart}{\tikz[baseline=-0.6ex]\draw[line width=0.6pt] (0,0) circle (0.75ex);}
 \newcommand{\sys}{\textsc{ScreenSeek}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
@@ -252,28 +255,50 @@ $\Delta$ Weighted $-$ BM25 & +0,137 [0,129; 0,145] & -- \\
 
 % ======================= Phân công & AI =======================
 \section*{Phân công và khai báo sử dụng công cụ AI}
+{\linespread{1.05}\selectfont
 
 \begin{table}[H]
 \centering
-\caption{Phân công và đóng góp của các thành viên.}
+\caption{Vai trò và đóng góp chính của các thành viên.}
 \label{tab:contrib}
-\small
+\footnotesize
 \begin{tabularx}{\linewidth}{@{}L{3.0cm}L{3.1cm}X@{}}
 \toprule
 \textbf{Thành viên} & \textbf{Vai trò} & \textbf{Đóng góp chính} \\
 \midrule
-Nguyễn Hải Long & Trưởng nhóm; truy hồi và đánh giá & Điều phối, kiến trúc và cấu hình; thiết lập môi trường; embedding CLIP, chỉ mục FAISS/HNSW; bộ máy tìm kiếm và kết hợp lai; bộ đánh giá, chọn $\alpha$, bootstrap, đo độ trễ; đóng gói và nghiệm thu. \\
+Nguyễn Hải Long & Trưởng nhóm; tích hợp hệ thống, ứng dụng và tài liệu & Điều phối, kiến trúc và cấu hình; thiết lập môi trường; bộ máy tìm kiếm và kết hợp lai (RRF, có trọng số); đánh giá, chọn $\alpha$, bootstrap; thiết kế giao diện, ứng dụng Gradio, cấu hình nhà cung cấp LLM GPT-4o-mini; báo cáo, slide, video demo; đóng gói và nghiệm thu. \\
 Phạm Đức Long & Dữ liệu và khai phá dữ liệu & Khảo sát bộ dữ liệu, bộ phân tích cây giao diện, xây dựng ảnh và SQLite; EDA và biểu đồ; chỉ mục BM25; phân cụm K-means, silhouette, t-SNE, đặt tên cụm; kiểm thử tích hợp. \\
-Đặng Đình Khánh & Ứng dụng, trợ lý và tài liệu & Khảo sát công cụ và tài liệu liên quan; thiết kế giao diện; ứng dụng Gradio; trợ lý LLM (công cụ, lời nhắc, trạng thái phiên); đánh giá trợ lý; báo cáo, slide và video demo. \\
+Đặng Đình Khánh & Biểu diễn thị giác và trợ lý hội thoại & Khảo sát các nghiên cứu liên quan; embedding CLIP (đệm vuông/cắt giữa), chỉ mục FAISS/HNSW, đo độ trễ; logic trợ lý (công cụ function calling, lời nhắc, trạng thái phiên); đánh giá trợ lý 20 kịch bản. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{table}[H]
 \centering
+\caption{Mức tham gia theo giai đoạn (\protect\ptfull{} phụ trách chính, \protect\ptpart{} tham gia).}
+\label{tab:contrib-phase}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Hải Long} & \textbf{Đức Long} & \textbf{Đình Khánh} \\
+\midrule
+Xác định bài toán, khảo sát & \ptfull & \ptfull & \ptfull \\
+Dữ liệu và EDA & \ptpart & \ptfull & \ptpart \\
+Biểu diễn và chỉ mục (BM25, CLIP, FAISS) & \ptpart & \ptfull & \ptfull \\
+Truy hồi lai, thực nghiệm và đánh giá & \ptfull & \ptpart & \ptpart \\
+Ứng dụng Gradio và trợ lý LLM & \ptfull & \ptpart & \ptfull \\
+Báo cáo, slide, video, trình bày & \ptfull & \ptpart & \ptpart \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Mọi thành viên đều tham gia đủ các giai đoạn và nắm được toàn bộ nội dung nghiên cứu và kết quả.
+
+\begin{table}[H]
+\centering
 \caption{Công cụ AI tạo sinh, phạm vi sử dụng và phần việc nhóm tự thực hiện/kiểm chứng.}
 \label{tab:ai}
-\small
+\footnotesize
 \begin{tabularx}{\linewidth}{@{}L{3.0cm}X@{}}
 \toprule
 \textbf{Công cụ} & \textbf{Phạm vi sử dụng} \\
@@ -288,6 +313,7 @@ Claude Code (Anthropic)~\cite{anthropic_claude} & Chạy kiểm thử, kiểm tr
 \end{table}
 
 \noindent GPT-4o-mini~\cite{openai2024gpt4omini} là một thành phần của hệ thống (trợ lý hội thoại), không phải công cụ hỗ trợ viết. Mọi kết quả thực nghiệm do nhóm tự chạy trên dữ liệu công khai. Mã nguồn, dữ liệu và bản báo cáo đầy đủ được nộp kèm.
+\par}
 
 \small\linespread{1.0}\selectfont
 \bibliographystyle{unsrtnat}

@@ -315,13 +315,23 @@ và eval có sinh hình vào `report/figures/`; chỉ chạy khi muốn tái t�
 
 | Thành viên | Vai trò | Đóng góp chính |
 |---|---|---|
-| Nguyễn Hải Long | Trưởng nhóm; truy hồi và đánh giá | Điều phối, kiến trúc và cấu hình; thiết lập môi trường; embedding CLIP, chỉ mục FAISS/HNSW; bộ máy tìm kiếm và kết hợp lai; bộ đánh giá, chọn α, bootstrap, đo độ trễ; đóng gói và nghiệm thu. |
+| Nguyễn Hải Long | Trưởng nhóm; tích hợp hệ thống, ứng dụng và tài liệu | Điều phối, kiến trúc và cấu hình; thiết lập môi trường; bộ máy tìm kiếm và kết hợp lai (RRF, có trọng số); đánh giá, chọn α, bootstrap; thiết kế giao diện, ứng dụng Gradio, cấu hình nhà cung cấp LLM GPT-4o-mini; báo cáo, slide, video demo; đóng gói và nghiệm thu. |
 | Phạm Đức Long | Dữ liệu và khai phá dữ liệu | Khảo sát bộ dữ liệu, bộ phân tích cây giao diện, xây dựng ảnh và SQLite; EDA và biểu đồ; chỉ mục BM25; phân cụm K-means, silhouette, t-SNE, đặt tên cụm; kiểm thử tích hợp. |
-| Đặng Đình Khánh | Ứng dụng, trợ lý và tài liệu | Khảo sát công cụ và tài liệu liên quan; thiết kế giao diện; ứng dụng Gradio; trợ lý LLM (công cụ, lời nhắc, trạng thái phiên); đánh giá trợ lý; báo cáo, slide và video demo. |
+| Đặng Đình Khánh | Biểu diễn thị giác và trợ lý hội thoại | Khảo sát các nghiên cứu liên quan; embedding CLIP (đệm vuông/cắt giữa), chỉ mục FAISS/HNSW, đo độ trễ; logic trợ lý (công cụ function calling, lời nhắc, trạng thái phiên); đánh giá trợ lý 20 kịch bản. |
 
-Cả nhóm cùng tham gia phân tích bài toán, thống nhất thiết kế thực nghiệm, rà soát
-kết quả và chuẩn bị buổi trình bày. Nội dung đồng bộ với
-`report/chapters/09_dong_gop_ai.tex`.
+Mức tham gia theo giai đoạn (● phụ trách chính, ○ tham gia):
+
+| Giai đoạn | Nguyễn Hải Long | Phạm Đức Long | Đặng Đình Khánh |
+|---|:-:|:-:|:-:|
+| Xác định bài toán, khảo sát | ● | ● | ● |
+| Dữ liệu và EDA | ○ | ● | ○ |
+| Biểu diễn và chỉ mục (BM25, CLIP, FAISS) | ○ | ● | ● |
+| Truy hồi lai, thực nghiệm và đánh giá | ● | ○ | ○ |
+| Ứng dụng Gradio và trợ lý LLM | ● | ○ | ● |
+| Báo cáo, slide, video, trình bày | ● | ○ | ○ |
+
+Mọi thành viên đều tham gia đủ các giai đoạn và nắm được toàn bộ nội dung nghiên
+cứu và kết quả. Nội dung đồng bộ với `report/chapters/09_dong_gop_ai.tex`.
 
 ## Khai báo sử dụng AI
 

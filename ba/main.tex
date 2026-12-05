@@ -565,9 +565,9 @@ Công việc được chia theo mô-đun để giảm phụ thuộc và cho phé
 \toprule
 \textbf{Thành viên} & \textbf{Vai trò} & \textbf{Nhiệm vụ chính} \\
 \midrule
-\textcolor{mHL}{\rule{6pt}{6pt}}~\textbf{Nguyễn Hải Long} & Trưởng nhóm; truy hồi \& đánh giá & Điều phối, kiến trúc và cấu hình; thiết lập môi trường; embedding CLIP, chỉ mục FAISS/HNSW; SearchEngine và fusion; bộ đánh giá, chọn $\alpha$, bootstrap, đo độ trễ; đóng gói và nghiệm thu. \\
-\textcolor{mDL}{\rule{6pt}{6pt}}~\textbf{Phạm Đức Long} & Dữ liệu \& khai phá dữ liệu & Kiểm tra dataset, parser view hierarchy, build ảnh và SQLite; EDA và biểu đồ; chỉ mục BM25; phân cụm K-means, silhouette, t-SNE, đặt tên cụm; kiểm thử tích hợp. \\
-\textcolor{mDK}{\rule{6pt}{6pt}}~\textbf{Đặng Đình Khánh} & Ứng dụng, trợ lý \& tài liệu & Khảo sát công cụ và tài liệu liên quan; thiết kế giao diện; ứng dụng Gradio; trợ lý LLM (công cụ, prompt, state phiên); đánh giá chatbot; báo cáo LaTeX, slide và video demo. \\
+\textcolor{mHL}{\rule{6pt}{6pt}}~\textbf{Nguyễn Hải Long} & Trưởng nhóm; tích hợp hệ thống, ứng dụng \& tài liệu & Điều phối, kiến trúc và cấu hình; thiết lập môi trường; bộ máy tìm kiếm và kết hợp lai (RRF, có trọng số); đánh giá, chọn $\alpha$, bootstrap; thiết kế giao diện, ứng dụng Gradio, cấu hình nhà cung cấp LLM GPT-4o-mini; báo cáo, slide, video demo; đóng gói và nghiệm thu. \\
+\textcolor{mDL}{\rule{6pt}{6pt}}~\textbf{Phạm Đức Long} & Dữ liệu \& khai phá dữ liệu & Khảo sát bộ dữ liệu, bộ phân tích cây giao diện, xây dựng ảnh và SQLite; EDA và biểu đồ; chỉ mục BM25; phân cụm K-means, silhouette, t-SNE, đặt tên cụm; kiểm thử tích hợp. \\
+\textcolor{mDK}{\rule{6pt}{6pt}}~\textbf{Đặng Đình Khánh} & Biểu diễn thị giác \& trợ lý hội thoại & Khảo sát các nghiên cứu liên quan; embedding CLIP (đệm vuông/cắt giữa), chỉ mục FAISS/HNSW, đo độ trễ; logic trợ lý (công cụ function calling, lời nhắc, trạng thái phiên); đánh giá trợ lý 20 kịch bản. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -581,15 +581,18 @@ Công việc được chia theo mô-đun để giảm phụ thuộc và cho phé
 \toprule
 \textbf{Gói công việc} & \textbf{Hải Long} & \textbf{Đức Long} & \textbf{Đình Khánh} \\
 \midrule
-Phân tích bài toán (BA) & A/R & R & R \\
-Dữ liệu, parser, SQLite, EDA & C & A/R & I \\
-Embedding, chỉ mục, fusion & A/R & C & I \\
-Đánh giá truy hồi, bootstrap & A/R & C & I \\
+Phân tích bài toán (BA), khảo sát & A/R & R & R \\
+Dữ liệu, parser, SQLite, EDA & C & A/R & C \\
+Chỉ mục BM25 & C & A/R & I \\
+Embedding CLIP, chỉ mục FAISS/HNSW & C & C & A/R \\
+Truy hồi lai (RRF, có trọng số) & A/R & C & C \\
+Đánh giá truy hồi, chọn $\alpha$, bootstrap & A/R & C & C \\
+Đo độ trễ, so sánh Flat/HNSW & C & I & A/R \\
 Phân cụm và diễn giải & C & A/R & I \\
-Ứng dụng web và trợ lý LLM & C & I & A/R \\
-Đánh giá trợ lý & C & I & A/R \\
+Ứng dụng web, cấu hình LLM & A/R & I & C \\
+Trợ lý LLM và đánh giá trợ lý & C & I & A/R \\
 Kiểm thử tích hợp & A & R & R \\
-Báo cáo, slide, video & C & C & A/R \\
+Báo cáo, slide, video & A/R & C & C \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -633,26 +636,29 @@ Hình~\ref{fig:gantt} trình bày tiến độ 8 tuần. Màu thanh thể hiện
   \ganttbar[dl]{Kiểm tra dataset (streaming, STOP)}{1}{1} \\
   \ganttbar[dl]{Parser view hierarchy + kiểm thử}{1}{2} \\
   \ganttbar[dl]{Build ảnh, SQLite; EDA và biểu đồ}{2}{2} \\
-  \ganttbar[dk]{Khảo sát công cụ, tài liệu liên quan}{1}{2} \\
+  \ganttbar[all]{Khảo sát nghiên cứu, công cụ liên quan}{1}{2} \\
   \ganttmilestone{M0--M1: BA \& dữ liệu sẵn sàng}{2} \\
   \ganttgroup{Giai đoạn 2: Truy hồi \& khai phá}{3}{5} \\
-  \ganttbar[hl]{Embedding CLIP B-32/L-14, FAISS}{3}{3} \\
+  \ganttbar[dk]{Embedding CLIP B-32/L-14, FAISS}{3}{3} \\
   \ganttbar[dl]{Chỉ mục BM25 (ui\_text + tên app)}{3}{3} \\
   \ganttbar[hl]{SearchEngine, RRF, weighted fusion}{4}{4} \\
-  \ganttbar[hl]{Đánh giá val/test, chọn $\alpha$, HNSW}{4}{5} \\
+  \ganttbar[hl]{Đánh giá val/test, chọn $\alpha$}{4}{5} \\
   \ganttbar[dl]{Phân cụm K-means, silhouette, t-SNE}{4}{5} \\
-  \ganttbar[dk]{Thiết kế UI, công cụ \& prompt trợ lý}{3}{5} \\
+  \ganttbar[hl]{Thiết kế giao diện}{3}{5} \\
+  \ganttbar[dk]{Công cụ \& lời nhắc trợ lý}{4}{5} \\
   \ganttmilestone{M2: Lõi truy hồi \& kết quả đánh giá}{5} \\
   \ganttgroup{Giai đoạn 3: Ứng dụng \& trợ lý}{6}{7} \\
-  \ganttbar[dk]{Ứng dụng Gradio bốn tab}{6}{6} \\
+  \ganttbar[hl]{Ứng dụng Gradio bốn tab}{6}{6} \\
+  \ganttbar[hl]{Cấu hình nhà cung cấp LLM (GPT-4o-mini)}{6}{6} \\
   \ganttbar[dk]{Trợ lý LLM (function calling, state)}{6}{7} \\
   \ganttbar[dk]{Đánh giá trợ lý (20 kịch bản)}{7}{7} \\
-  \ganttbar[hl]{Đo độ trễ, bootstrap, same-app}{7}{7} \\
+  \ganttbar[hl]{Bootstrap, truy hồi cùng ứng dụng}{7}{7} \\
+  \ganttbar[dk]{Đo độ trễ, so sánh Flat/HNSW}{7}{7} \\
   \ganttbar[dl]{Kiểm thử tích hợp, sửa lỗi}{6}{7} \\
   \ganttmilestone{M3: Bản demo hoàn chỉnh}{7} \\
   \ganttgroup{Giai đoạn 4: Tài liệu \& nộp bài}{7}{8} \\
-  \ganttbar[dk]{Báo cáo kỹ thuật LaTeX}{7}{8} \\
-  \ganttbar[dk]{Slide, video demo}{8}{8} \\
+  \ganttbar[hl]{Báo cáo kỹ thuật LaTeX}{7}{8} \\
+  \ganttbar[hl]{Slide, video demo}{8}{8} \\
   \ganttbar[hl]{Rà soát, đóng gói, nghiệm thu}{8}{8} \\
   \ganttmilestone{M4: Nộp sản phẩm}{8}
 \end{ganttchart}}
