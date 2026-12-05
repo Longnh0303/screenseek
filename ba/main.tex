@@ -1,0 +1,654 @@
+% =====================================================================
+% ScreenSeek — Báo cáo phân tích bài toán (BA), công nghệ dự kiến và kế hoạch thực hiện
+% Biên dịch: XeLaTeX hoặc Tectonic (tectonic -X compile main.tex)
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{article}
+
+% ---------- Font & ngôn ngữ ----------
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.95]
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=3em
+
+% ---------- Trình bày trang ----------
+\usepackage[left=2.5cm,right=2cm,top=2.3cm,bottom=2.3cm,headheight=15pt]{geometry}
+\usepackage{setspace}\setstretch{1.25}
+\usepackage{microtype}
+\usepackage{titlesec}
+\titleformat{\section}{\bfseries\large}{\thesection.}{0.5em}{\MakeUppercase}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape ScreenSeek -- Báo cáo phân tích bài toán}
+\fancyhead[R]{\small\itshape Khai phá dữ liệu và học máy}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Toán, bảng, hình ----------
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,multirow,makecell,array,longtable}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[shortlabels]{enumitem}
+\setlist{itemsep=1pt,topsep=3pt}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\usepackage{pgfgantt}
+
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Việt hoá nhãn ----------
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\sys}{\textsc{ScreenSeek}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Màu thành viên trong Gantt / bảng phân công
+\definecolor{mHL}{HTML}{1F4E79}  % Nguyễn Hải Long
+\definecolor{mDL}{HTML}{3C8D5A}  % Phạm Đức Long
+\definecolor{mDK}{HTML}{D9822B}  % Đặng Đình Khánh
+\definecolor{mALL}{HTML}{7F7F7F} % Cả nhóm
+
+\begin{document}
+
+% =====================================================================
+% Trang bìa
+% =====================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=2pt] ($(current page.north west)+(2cm,-1.5cm)$) rectangle ($(current page.south east)+(-1.5cm,1.5cm)$);
+  \draw[line width=0.6pt] ($(current page.north west)+(2.15cm,-1.65cm)$) rectangle ($(current page.south east)+(-1.65cm,1.65cm)$);
+\end{tikzpicture}
+\centering
+{\large\bfseries TRƯỜNG ĐẠI HỌC PHENIKAA\par}
+{\large\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN PHENIKAA\par}
+\vspace{0.3cm}
+\rule{0.4\linewidth}{0.6pt}\par
+\vspace{2cm}
+{\large BÁO CÁO PHÂN TÍCH BÀI TOÁN (BA)\par}
+{\normalsize Tóm tắt công nghệ dự kiến và kế hoạch thực hiện\par}
+\vspace{0.3cm}
+{\large Học phần: \textbf{Khai phá dữ liệu và học máy}\par}
+\vspace{1.6cm}
+{\huge\bfseries ScreenSeek\par}
+\vspace{0.5cm}
+{\Large\bfseries TRUY HỒI LAI ĐA PHƯƠNG THỨC MÀN HÌNH\\[2pt]
+GIAO DIỆN DI ĐỘNG TÍCH HỢP TRỢ LÝ HỘI THOẠI\\[2pt]
+DỰA TRÊN MÔ HÌNH NGÔN NGỮ LỚN\par}
+\vspace{0.4cm}
+{\itshape Hybrid Multimodal Retrieval of Mobile UI Screens\\ with an LLM-based Conversational Assistant\par}
+\vfill
+\begin{tabular}{@{}ll@{}}
+Nhóm thực hiện: & \textbf{Nguyễn Hải Long} \\
+                & \textbf{Phạm Đức Long} \\
+                & \textbf{Đặng Đình Khánh} \\[4pt]
+Giảng viên hướng dẫn: & \textbf{PGS. TS. Phạm Tiến Lâm} \\
+\end{tabular}
+\vspace{2cm}
+
+{\large Hà Nội, tháng 11 năm 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% =====================================================================
+\section{Xác định bài toán và yêu cầu giải pháp}
+% =====================================================================
+
+\subsection{Bối cảnh và phát biểu bài toán}
+
+Khi thiết kế một màn hình mới như đăng nhập, giỏ hàng hay trang cài đặt, lập trình viên và nhà thiết kế thường tìm màn hình tương tự từ các ứng dụng có sẵn để tham khảo bố cục, thành phần và luồng thao tác. Hiện nay việc này chủ yếu dựa vào tìm theo từ khoá hoặc duyệt thủ công các bộ sưu tập ảnh. Tìm theo từ khoá không hiểu được mô tả bố cục (``màn hình có lưới ảnh và thanh điều hướng dưới''). Tìm theo ảnh bằng mô hình thị giác tổng quát lại bỏ qua phần chữ giàu ngữ nghĩa trên giao diện.
+
+Một màn hình giao diện là đối tượng \emph{đa phương thức}: vừa là ảnh, vừa chứa văn bản có cấu trúc trong cây giao diện (\emph{view hierarchy}). Bài toán đặt ra như sau.
+
+\begin{itemize}
+  \item \textbf{Dữ liệu:} kho $\mathcal{D}=\{d_1,\dots,d_N\}$ gồm $N \approx 22.000$ màn hình Android; mỗi màn hình $d_i=(I_i,T_i,M_i)$ gồm ảnh chụp $I_i$, văn bản giao diện $T_i$ trích từ view hierarchy và siêu dữ liệu $M_i$ (ứng dụng, danh mục, thống kê thành phần).
+  \item \textbf{Đầu vào:} truy vấn văn bản tự nhiên (ví dụ \emph{``login screen with google button''}), truy vấn ảnh (ảnh chụp hoặc mockup), hoặc câu hỏi hội thoại tiếng Việt.
+  \item \textbf{Đầu ra:} danh sách top-$k$ màn hình xếp hạng theo điểm liên quan $s(q,d_i)$, có thể lọc theo $M_i$, kèm giải thích điểm; với hội thoại là câu trả lời bám sát các màn hình truy hồi được.
+  \item \textbf{Tri thức cần rút ra:} mức độ hiệu quả của tín hiệu từ vựng so với tín hiệu thị giác, lợi ích của kết hợp lai, và cấu trúc nhóm chức năng tiềm ẩn trong kho giao diện.
+\end{itemize}
+
+Bài toán thuộc nhóm \textbf{truy hồi thông tin đa phương thức}, kết hợp các kỹ thuật khai phá dữ liệu (tiền xử lý dữ liệu bán cấu trúc, phân tích khám phá, phân cụm không giám sát) và học máy (mô hình thị giác--ngôn ngữ học tương phản, mô hình ngôn ngữ lớn).
+
+\subsection{Các bên liên quan và phân tích nhu cầu}
+
+Bảng~\ref{tab:stakeholders} xác định các bên liên quan, mức độ ảnh hưởng và nhu cầu chính của từng bên.
+
+\begin{table}[H]
+\centering
+\caption{Các bên liên quan và nhu cầu.}
+\label{tab:stakeholders}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.2cm}L{2.2cm}XC{1.6cm}@{}}
+\toprule
+\textbf{Bên liên quan} & \textbf{Vai trò} & \textbf{Nhu cầu / mối quan tâm chính} & \textbf{Ảnh hưởng} \\
+\midrule
+Lập trình viên giao diện (front-end, mobile) & Người dùng chính & Tìm nhanh màn hình mẫu bằng mô tả hoặc ảnh; xem thành phần (Button, EditText\ldots) để dựng giao diện; so sánh nhiều phương án. & Cao \\
+Nhà thiết kế UI/UX & Người dùng chính & Tìm theo bố cục, phong cách thị giác; tìm màn hình ``giống ảnh này''; lọc theo lĩnh vực (Shopping, Travel\ldots). & Cao \\
+Product Owner / Business Analyst & Người dùng phụ & Hình dung giao diện cho user story khi làm mịn backlog; hỏi đáp bằng tiếng Việt, không cần biết thuật ngữ kỹ thuật. & Trung bình \\
+Quản trị viên dữ liệu / kỹ sư ML (nhóm phát triển) & Vận hành & Pipeline tái lập, cập nhật chỉ mục khi thêm dữ liệu, bộ đánh giá chuẩn để so sánh mô hình và tham số. & Cao \\
+Giảng viên hướng dẫn & Đánh giá học thuật & Vận dụng đúng phương pháp khai phá dữ liệu/học máy; thực nghiệm khách quan, không rò rỉ dữ liệu; rút ra tri thức có ý nghĩa. & Cao \\
+Tác giả bộ dữ liệu (RICO, Screen2Words) & Nhà cung cấp dữ liệu & Tuân thủ giấy phép CC-BY-4.0, trích dẫn nguồn đầy đủ. & Thấp \\
+Nhà cung cấp API LLM (OpenAI) & Nhà cung cấp dịch vụ & Ràng buộc chi phí, giới hạn tốc độ, chính sách dữ liệu; khoá API phải được bảo mật. & Trung bình \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Từ nhu cầu của các bên liên quan, nhóm rút ra các \textbf{vấn đề cốt lõi} cần giải quyết (Bảng~\ref{tab:needs}).
+
+\begin{table}[H]
+\centering
+\caption{Phân tích nhu cầu: vấn đề hiện tại và hướng đáp ứng.}
+\label{tab:needs}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1.0cm}XX@{}}
+\toprule
+\textbf{Mã} & \textbf{Vấn đề / nhu cầu} & \textbf{Hướng đáp ứng của giải pháp} \\
+\midrule
+N1 & Từ khoá không hiểu mô tả bố cục; ảnh tổng quát bỏ qua chữ trên giao diện. & Tìm kiếm \emph{lai}: BM25 trên văn bản giao diện + CLIP trên ảnh, kết hợp hai bảng xếp hạng. \\
+N2 & Người dùng có sẵn ảnh tham chiếu (ảnh chụp, mockup) và muốn tìm màn hình tương tự. & Truy vấn bằng ảnh qua bộ mã hoá ảnh CLIP và chỉ mục vector. \\
+N3 & Cần biết vì sao một kết quả được xếp hạng cao. & Hiển thị hạng và điểm riêng của từng phương pháp cho mỗi kết quả. \\
+N4 & Người dùng không chuyên muốn hỏi bằng tiếng Việt, hỏi tiếp và so sánh. & Trợ lý LLM có function calling, nhớ kết quả gần nhất trong phiên, tự chuyển câu hỏi thành truy vấn tiếng Anh. \\
+N5 & LLM có thể ``bịa'' thông tin về màn hình. & Trợ lý chỉ trả lời dựa trên kết quả công cụ, bắt buộc trích dẫn [\#screen\_id], kiểm tra phía hệ thống. \\
+N6 & Nhóm phát triển cần so sánh khách quan các mô hình và tham số. & Bộ đánh giá chuẩn trên tập test, chọn siêu tham số trên val, kiểm định bootstrap. \\
+N7 & Cần hiểu cấu trúc kho giao diện để khám phá. & Phân cụm K-means trên embedding ảnh, trực quan hoá t-SNE, đặt tên cụm từ từ khoá TF-IDF. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Tình huống sử dụng chính.} UC01 -- tìm bằng văn bản; UC02 -- tìm bằng ảnh; UC03 -- lọc theo danh mục/ứng dụng; UC04 -- xem chi tiết màn hình; UC05 -- hỏi đáp với trợ lý; UC06 -- so sánh màn hình; UC07 -- xây dựng/cập nhật chỉ mục; UC08 -- chạy đánh giá truy hồi. UC01--UC06 thuộc người dùng tra cứu; UC07--UC08 thuộc quản trị viên dữ liệu.
+
+\subsection{Yêu cầu chức năng}
+
+Yêu cầu chức năng được xếp ưu tiên theo MoSCoW (\emph{Must}, \emph{Should}, \emph{Could}) và liên kết với nhu cầu ở Bảng~\ref{tab:needs}.
+
+\begin{table}[H]
+\centering
+\caption{Yêu cầu chức năng (Functional Requirements).}
+\label{tab:fr}
+\small
+\begin{tabularx}{\linewidth}{@{}lXccc@{}}
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Ưu tiên} & \textbf{UC} & \textbf{Nhu cầu} \\
+\midrule
+FR01 & Nhận truy vấn văn bản, trả về top-$k$ màn hình phù hợp nhất kèm điểm số. & Must & UC01 & N1 \\
+FR02 & Nhận truy vấn ảnh (PNG/JPG), trả về các màn hình tương tự. & Must & UC02 & N2 \\
+FR03 & Cho phép chọn phương pháp tìm kiếm: BM25, CLIP, Hybrid (có trọng số) hoặc RRF. & Should & UC01 & N1, N6 \\
+FR04 & Lọc kết quả theo danh mục ứng dụng hoặc theo ứng dụng cụ thể. & Should & UC03 & N1 \\
+FR05 & Hiển thị chi tiết màn hình: ảnh, câu mô tả, văn bản giao diện, thống kê thành phần, cụm, hạng/điểm từng phương pháp. & Must & UC04 & N3 \\
+FR06 & Trợ lý hội thoại nhiều lượt, tự gọi công cụ tìm kiếm; nhận câu hỏi tiếng Việt và chuyển thành truy vấn tiếng Anh. & Must & UC05 & N4 \\
+FR07 & Trợ lý trả lời câu hỏi về màn hình đã truy hồi, hiểu tham chiếu thứ tự (``màn hình thứ 2''). & Must & UC05 & N4, N5 \\
+FR08 & Trợ lý so sánh 2--3 màn hình. & Could & UC06 & N4 \\
+FR09 & Bổ sung màn hình mới vào kho mà không xây dựng lại toàn bộ. & Could & UC07 & N6 \\
+FR10 & Chạy bộ đánh giá chuẩn, xuất bảng chỉ số và biểu đồ. & Should & UC08 & N6 \\
+FR11 & Phân cụm kho màn hình và hiển thị tên cụm cho mỗi kết quả. & Should & UC04 & N7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Yêu cầu phi chức năng}
+
+Mỗi yêu cầu phi chức năng gắn với một chỉ số hoặc cách kiểm chứng cụ thể để có thể nghiệm thu khách quan.
+
+\begin{table}[H]
+\centering
+\caption{Yêu cầu phi chức năng (Non-functional Requirements).}
+\label{tab:nfr}
+\small
+\begin{tabularx}{\linewidth}{@{}lL{2.3cm}XL{3.6cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} & \textbf{Cách kiểm chứng} \\
+\midrule
+NFR01 & Hiệu năng & Truy hồi (không tính LLM) dưới 1\,giây/truy vấn trên toàn bộ kho. & Đo p50/p95 trên 50 truy vấn mỗi chế độ. \\
+NFR02 & Hiệu năng & Trợ lý phản hồi dưới 10\,giây/lượt. & Đo p95 trên bộ kịch bản đánh giá. \\
+NFR03 & Tài nguyên & Chạy trên một GPU phổ thông 12\,GB (RTX 3060); vẫn chạy được trên CPU. & Thử nghiệm thực tế. \\
+NFR04 & Khả năng mở rộng & Hỗ trợ chỉ mục xấp xỉ (HNSW) khi kho lớn. & So sánh Flat và HNSW: độ phủ, thời gian, bộ nhớ. \\
+NFR05 & Khả năng giải thích & Hiển thị điểm và thứ hạng theo từng phương pháp. & Kiểm tra giao diện. \\
+NFR06 & Bám sát dữ liệu & Trợ lý chỉ trả lời từ dữ liệu truy hồi, trích dẫn [\#id] hợp lệ, nói rõ khi không tìm thấy. & Chấm tự động trên bộ kịch bản. \\
+NFR07 & Tái lập & Seed 42, ghim phiên bản thư viện và revision dữ liệu, tham số tập trung trong một tệp cấu hình. & Chạy lại cho cùng kết quả. \\
+NFR08 & Bảo mật, riêng tư & Khoá API trong biến môi trường, không commit; nhật ký không chứa khoá hay ảnh base64; ứng dụng mặc định chỉ mở trên localhost. & Rà soát mã nguồn và log. \\
+NFR09 & Bảo trì & Mã mô-đun hoá, có type hint, docstring và kiểm thử tự động. & Bộ pytest đạt toàn bộ. \\
+NFR10 & Khả dụng & Giao diện web, người dùng không cần cài đặt; hỗ trợ tiếng Việt. & Kiểm tra trên trình duyệt. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Phạm vi và ràng buộc}
+
+\begin{itemize}
+  \item \textbf{Trong phạm vi:} ảnh màn hình Android trong RICO-Screen2Words; truy vấn văn bản (tiếng Anh, hoặc tiếng Việt qua trợ lý) và truy vấn ảnh; mô hình tiền huấn luyện dùng ở chế độ zero-shot.
+  \item \textbf{Ngoài phạm vi:} nhận dạng khuôn mặt, tái nhận dạng người (tránh rủi ro dữ liệu sinh trắc học); tinh chỉnh mô hình; giao diện iOS/web.
+  \item \textbf{Ràng buộc dữ liệu:} view hierarchy là nguồn văn bản bắt buộc. Nếu bước kiểm tra phát hiện view hierarchy thiếu hoặc rỗng thì dừng (STOP), không thay thế bằng OCR hay dataset khác.
+  \item \textbf{Ràng buộc đánh giá:} câu mô tả (caption) chỉ dùng làm truy vấn đánh giá, tuyệt đối không đưa vào chỉ mục BM25 để tránh rò rỉ đáp án.
+\end{itemize}
+
+% =====================================================================
+\section{Mô tả giải pháp đáp ứng yêu cầu chức năng}
+% =====================================================================
+
+\subsection{Kiến trúc tổng thể}
+
+Giải pháp gồm hai khối (Hình~\ref{fig:arch}). \textbf{Khối ngoại tuyến} thu thập, tiền xử lý dữ liệu và xây dựng ba kho lưu trữ liên kết qua khoá chung \code{screen\_id}. \textbf{Khối trực tuyến} gồm bộ máy tìm kiếm \code{SearchEngine}, trợ lý hội thoại và giao diện web. Trợ lý không truy cập dữ liệu trực tiếp mà gọi \code{SearchEngine} qua công cụ, nên mọi câu trả lời đều đi qua cùng một lớp truy hồi đã được đánh giá.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw,thick,rounded corners,align=center,font=\small,minimum height=0.9cm,minimum width=2.4cm,fill=#1},
+  box/.default=white,
+  db/.style={cylinder,shape border rotate=90,aspect=0.2,draw,thick,align=center,font=\small,minimum height=1.1cm,minimum width=2.0cm,fill=#1},
+  arr/.style={-{Stealth},thick},
+  lbl/.style={font=\scriptsize}]
+  % Ngoại tuyến
+  \node[box=gray!10] (hf) at (0,0) {Hugging Face\\RICO-Screen2Words};
+  \node[box] (pre) at (3.6,0) {Kiểm tra \& parse\\view hierarchy};
+  \node[box=orange!15] (clip) at (7.2,1.8) {CLIP encoder\\(pad vuông)};
+  \node[box=green!12] (tok) at (7.2,-1.8) {Tokenizer\\BM25};
+  \node[db=orange!15] (faiss) at (10.6,1.8) {FAISS};
+  \node[db=blue!10] (sql) at (10.6,0) {SQLite};
+  \node[db=green!12] (bm) at (10.6,-1.8) {BM25};
+  \node[box=purple!10] (km) at (7.2,0) {K-means\\phân cụm};
+  \draw[arr] (hf) -- (pre);
+  \draw[arr] (pre.north) |- node[above,pos=0.75,lbl]{ảnh} (clip.west);
+  \draw[arr] (pre.south) |- node[below,pos=0.75,lbl]{ui\_text + tên app} (tok.west);
+  \draw[arr] (clip) -- (faiss);
+  \draw[arr] (tok) -- (bm);
+  \draw[arr] (pre) -- (km);
+  \draw[arr] (clip.south) -- (km.north);
+  \draw[arr] (km) -- node[above,lbl]{cluster\_id} (sql);
+  \begin{scope}[on background layer]
+    \node[draw,dashed,rounded corners,fit=(hf)(pre)(clip)(tok)(faiss)(bm),inner sep=8pt,label={[font=\bfseries\small]above:Khối ngoại tuyến (UC07)}] (off) {};
+  \end{scope}
+  % Trực tuyến
+  \node[box=gray!10] (user) at (14.6,3.6) {Người dùng};
+  \node[box=blue!10,minimum height=2.4cm] (ui) at (14.6,0.9) {Giao diện Gradio\\[2pt]\scriptsize Tìm văn bản · Tìm ảnh\\\scriptsize Trợ lý · Giới thiệu};
+  \node[box=green!12] (se) at (14.6,-2.1) {SearchEngine\\\scriptsize BM25 · CLIP · Fusion};
+  \node[box=orange!15] (asst) at (18.4,0.9) {Assistant\\\scriptsize function calling};
+  \node[box=gray!10] (llm) at (18.4,3.6) {LLM\\\scriptsize GPT-4o-mini};
+  \draw[arr,<->] (user) -- (ui);
+  \draw[arr] (ui) -- (se);
+  \draw[arr] (ui) -- (asst);
+  \draw[arr,<->] (asst) -- node[right,lbl]{messages + tools} (llm);
+  \draw[arr] (asst) |- node[right,pos=0.25,lbl]{tool calls} (se);
+  \draw[arr] (se.west) -- ++(-1.2,0) |- (faiss.east);
+  \draw[arr] (se.west) -- ++(-1.2,0) |- (sql.east);
+  \draw[arr] (se.west) -- (bm.east);
+  \begin{scope}[on background layer]
+    \node[draw,dashed,rounded corners,fit=(user)(ui)(se)(asst)(llm),inner sep=8pt,label={[font=\bfseries\small]above:Khối trực tuyến (UC01--UC06)}] {};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Kiến trúc giải pháp \sys{}: khối ngoại tuyến xây dựng kho, khối trực tuyến phục vụ tìm kiếm và hỏi đáp.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Giải pháp cho từng nhóm chức năng}
+
+\paragraph{Thu thập và tiền xử lý dữ liệu (nền tảng cho mọi FR).} Dữ liệu được tải từ Hugging Face với revision cố định. Trước khi tải toàn bộ, một bước kiểm tra đọc ở chế độ streaming vài bản ghi mỗi tập để xác nhận view hierarchy tồn tại và không rỗng. Bộ phân tích duyệt đệ quy cây \code{activity.root}, chỉ giữ nút \code{visible-to-user}, trích \code{text} và \code{content-desc} thành chuỗi \code{ui\_text} đã loại trùng, đồng thời ánh xạ lớp Android (dựa cả trên \code{ancestors}) về 14 loại thành phần chuẩn. Ảnh được thu nhỏ cạnh dài 1024\,px, lưu JPEG; siêu dữ liệu ghi vào SQLite. Pipeline là \emph{idempotent}: chạy lại bỏ qua ảnh đã có và upsert bản ghi.
+
+\paragraph{Tìm bằng văn bản (FR01, FR03).} Truy vấn được xử lý song song bởi hai nhánh: (i) BM25 trên \code{ui\_text} + tên ứng dụng; (ii) bộ mã hoá văn bản CLIP, tra láng giềng gần nhất trong FAISS. Mỗi nhánh trả top-100. Hai danh sách được kết hợp bằng tổ hợp tuyến tính có trọng số sau chuẩn hoá min--max (chế độ Hybrid mặc định, $\alpha$ chọn trên tập val) hoặc Reciprocal Rank Fusion (RRF, $k=60$). Người dùng có thể chọn chế độ BM25, CLIP, Hybrid hoặc RRF.
+
+\paragraph{Tìm bằng ảnh (FR02).} Ảnh truy vấn được đệm thành hình vuông nền trắng (không cắt giữa, để giữ thanh tiêu đề và thanh điều hướng), mã hoá bằng bộ mã hoá ảnh CLIP và tra trong FAISS. Không tự sinh OCR hay caption cho ảnh truy vấn.
+
+\paragraph{Lọc kết quả (FR04).} Khi có bộ lọc danh mục hoặc ứng dụng, hệ thống lấy dư top-500 ứng viên mỗi nhánh rồi lọc theo siêu dữ liệu, để vẫn đủ $k$ kết quả trong đa số trường hợp.
+
+\paragraph{Chi tiết và khả năng giải thích (FR05, FR11).} Mỗi kết quả trả về \code{screen\_id}, điểm và hạng tổng hợp, \emph{hạng và điểm riêng} của BM25 và CLIP, câu mô tả, ứng dụng, danh mục và tên cụm. Panel chi tiết hiển thị ảnh lớn, năm câu mô tả, văn bản giao diện và thống kê thành phần.
+
+\paragraph{Trợ lý hội thoại (FR06--FR08).} Trợ lý dùng LLM với cơ chế function calling và năm công cụ có lược đồ JSON chặt (Bảng~\ref{tab:tools}). Tham số được kiểm tra lại phía máy chủ bằng pydantic (ví dụ $1 \le k \le 10$). Mỗi phiên lưu riêng lịch sử, ảnh đính kèm và danh sách kết quả gần nhất (\code{last\_results}), nhờ đó trợ lý hiểu ``màn hình thứ 2'' hay ``so sánh 1 và 3''. Mỗi lượt cho phép tối đa bốn vòng gọi công cụ. Lời nhắc hệ thống tiếng Việt yêu cầu chỉ trả lời từ kết quả công cụ và trích dẫn [\#screen\_id]; bước hậu xử lý loại ảnh Markdown và đường dẫn cục bộ khỏi câu trả lời.
+
+\begin{table}[H]
+\centering
+\caption{Công cụ cung cấp cho trợ lý hội thoại.}
+\label{tab:tools}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}L{6.6cm}X@{}}
+\toprule
+\textbf{\normalfont Công cụ} & \textbf{Chức năng} \\
+\midrule
+search\_screens(query, k, mode, category, app) & Tìm màn hình bằng mô tả tiếng Anh do trợ lý tự viết từ câu hỏi. \\
+search\_by\_image(k) & Tìm màn hình tương tự ảnh người dùng gửi trong phiên. \\
+get\_screen\_detail(screen\_id) & Chi tiết một màn hình có trong \code{last\_results}. \\
+compare\_screens(screen\_ids) & Dữ liệu song song của 2--3 màn hình để so sánh. \\
+list\_categories() & Danh mục hợp lệ kèm số lượng màn hình. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Cập nhật kho (FR09).} Nhờ pipeline idempotent và cache embedding có kiểm tra fingerprint (mô hình, tiền xử lý, thứ tự ID), việc thêm màn hình mới chỉ cần chạy lại các bước; ảnh và embedding đã có được tái sử dụng.
+
+\paragraph{Đánh giá và phân cụm (FR10, FR11).} Một mô-đun đánh giá tính Recall@$K$, MRR, MedR cho mọi phương pháp, quét $\alpha$ trên val, rồi báo cáo trên test (chi tiết ở Mục~\ref{sec:eval}). Mô-đun phân cụm chạy K-means trên embedding ảnh, chọn $K$ bằng silhouette, ghi \code{cluster\_id} vào SQLite và sinh tên cụm từ từ khoá TF-IDF của câu mô tả.
+
+\subsection{Ma trận truy vết yêu cầu}
+
+\begin{table}[H]
+\centering
+\caption{Truy vết yêu cầu chức năng đến thành phần giải pháp.}
+\label{tab:trace}
+\small
+\begin{tabularx}{\linewidth}{@{}lXL{4.6cm}@{}}
+\toprule
+\textbf{Yêu cầu} & \textbf{Thành phần giải pháp} & \textbf{Mô-đun dự kiến} \\
+\midrule
+FR01, FR03 & BM25 + CLIP + fusion (Hybrid/RRF) & \code{lexical.py}, \code{embed.py}, \code{search.py} \\
+FR02 & CLIP image encoder (pad), FAISS & \code{embed.py}, \code{index.py} \\
+FR04 & Lọc sau truy hồi lấy dư top-500 & \code{search.py} \\
+FR05, FR11 & SQLite, panel chi tiết, tên cụm & \code{db.py}, \code{app.py} \\
+FR06--FR08 & LLM function calling, state theo phiên & \code{chatbot.py}, \code{prompts/} \\
+FR09 & Pipeline idempotent, cache fingerprint & \code{data.py}, \code{embed.py} \\
+FR10 & Bộ đánh giá, bootstrap, biểu đồ & \code{evaluation.py}, \code{eval/} \\
+FR11 & K-means, silhouette, t-SNE, TF-IDF & \code{clustering.py} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Công nghệ và mô hình khai phá dữ liệu / học máy}
+% =====================================================================
+
+\subsection{Mô hình và kỹ thuật khai phá dữ liệu / học máy}
+
+\begin{table}[H]
+\centering
+\caption{Mô hình, kỹ thuật dự kiến sử dụng và lý do lựa chọn.}
+\label{tab:models}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.3cm}L{2.6cm}X@{}}
+\toprule
+\textbf{Mô hình / kỹ thuật} & \textbf{Nhóm} & \textbf{Mục đích và lý do lựa chọn} \\
+\midrule
+Trích xuất đặc trưng từ view hierarchy & Tiền xử lý dữ liệu bán cấu trúc & Lấy văn bản giao diện chính xác mà không cần OCR; đếm thành phần theo loại làm đặc trưng mô tả. \\
+Phân tích khám phá (EDA) & Khai phá dữ liệu mô tả & Thống kê độ dài caption, \code{ui\_text}, phân bố thành phần, ứng dụng; định hướng thiết kế (ví dụ màn hình ít chữ cần tín hiệu thị giác). \\
+BM25~\cite{robertson2009bm25} & Truy hồi xác suất & Baseline từ vựng mạnh, nhanh, dễ giải thích; khớp tốt khi truy vấn chứa đúng nhãn trên màn hình. $k_1=1{,}5$, $b=0{,}75$. \\
+OpenCLIP ViT-B/32 và ViT-L/14 (LAION-2B)~\cite{radford2021clip,cherti2023openclip,schuhmann2022laion} & Học tương phản thị giác--ngôn ngữ & Ánh xạ ảnh và văn bản vào chung không gian vector, cho phép tìm ảnh bằng mô tả và bằng ảnh ở chế độ zero-shot; so sánh hai kích thước mô hình và hai cách tiền xử lý (pad/crop). \\
+FAISS Flat / HNSW~\cite{johnson2019faiss,malkov2018hnsw} & Tìm láng giềng gần nhất & Flat cho kết quả chính xác ở quy mô hiện tại; HNSW để đánh giá khả năng mở rộng. \\
+RRF~\cite{cormack2009rrf} và tổ hợp có trọng số & Kết hợp bảng xếp hạng & RRF không cần chuẩn hoá điểm, không có tham số; tổ hợp có trọng số học $\alpha$ bằng tìm kiếm lưới trên val. \\
+K-means + hệ số silhouette~\cite{rousseeuw1987silhouette} & Phân cụm không giám sát & Khám phá nhóm chức năng màn hình chỉ từ embedding ảnh; chọn $K \in \{6,\dots,20\}$ bằng silhouette. \\
+t-SNE~\cite{vandermaaten2008tsne}, TF-IDF & Trực quan hoá, diễn giải & Trực quan hoá không gian embedding; đặt tên cụm từ từ khoá nổi bật của caption trong cụm. \\
+LLM GPT-4o-mini + function calling~\cite{lewis2020rag,yao2023react} & Mô hình ngôn ngữ lớn & Hiểu câu hỏi tiếng Việt, định tuyến tới công cụ tìm kiếm, sinh câu trả lời bám sát dữ liệu truy hồi (theo tinh thần RAG). Chi phí thấp, độ trễ phù hợp hội thoại. \\
+Bootstrap ghép cặp theo màn hình & Kiểm định thống kê & Ước lượng khoảng tin cậy 95\% cho chỉ số và hiệu giữa các phương pháp, tính đến tương quan giữa 5 truy vấn của cùng màn hình. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Công nghệ và công cụ}
+
+\begin{table}[H]
+\centering
+\caption{Ngăn xếp công nghệ dự kiến (phiên bản được ghim trong \code{requirements.txt}).}
+\label{tab:stack}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.0cm}L{5.2cm}X@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Công nghệ} & \textbf{Vai trò} \\
+\midrule
+Ngôn ngữ, môi trường & Python 3.11, uv, YAML config & Môi trường ảo tái lập, tham số tập trung. \\
+Dữ liệu & Hugging Face \code{datasets}, Pillow, SQLite, pandas & Tải dữ liệu, xử lý ảnh, lưu siêu dữ liệu. \\
+Học sâu & PyTorch 2.14 (CUDA 12.6), open-clip-torch 3.3 & Sinh embedding CLIP fp16 trên GPU. \\
+Chỉ mục & faiss-cpu 1.15, rank-bm25 0.2.2 & Chỉ mục vector và chỉ mục đảo. \\
+Học máy cổ điển & scikit-learn 1.9 & K-means, silhouette, t-SNE, TF-IDF. \\
+LLM & OpenAI API (gpt-4o-mini), pydantic & Trợ lý hội thoại, lược đồ công cụ chặt. \\
+Giao diện & Gradio 6 & Ứng dụng web bốn tab. \\
+Kiểm thử, đo đạc & pytest, Playwright, matplotlib & Kiểm thử tự động, chụp giao diện, biểu đồ. \\
+Tài liệu, quản lý & Git, LaTeX (XeLaTeX), Beamer & Quản lý phiên bản, báo cáo và slide. \\
+Phần cứng & Windows 11, RTX 3060 12\,GB, RAM 32\,GB & Môi trường phát triển và thực nghiệm. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dữ liệu}
+
+Bộ dữ liệu \textbf{RICO-Screen2Words}~\cite{deka2017rico,wang2021screen2words} (giấy phép CC-BY-4.0): khoảng 22.400 màn hình từ hơn 6.000 ứng dụng Android, chia sẵn train/val/test. Mỗi màn hình có ảnh chụp, ảnh ngữ nghĩa, view hierarchy và 5 câu mô tả do người viết. Các câu mô tả đóng vai trò truy vấn tự nhiên kèm sẵn đáp án, cho phép đánh giá định lượng mà không cần gán nhãn thêm.
+
+% =====================================================================
+\section{Kế hoạch thực thi giải pháp}
+% =====================================================================
+
+\subsection{Phương pháp và các giai đoạn}
+
+Dự án được thực hiện theo hướng lặp và tăng dần trong \textbf{8 tuần}, chia thành bốn giai đoạn tương tự sprint trong Scrum. Mỗi giai đoạn có đặc tả công việc, tiêu chí nghiệm thu (\emph{Definition of Done}), một buổi rà soát chéo giữa các thành viên và một commit đánh dấu phiên bản trên Git.
+
+\begin{table}[H]
+\centering
+\caption{Các giai đoạn thực hiện, sản phẩm và tiêu chí nghiệm thu.}
+\label{tab:phases}
+\small
+\begin{tabularx}{\linewidth}{@{}L{2.2cm}C{1.3cm}XX@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Tuần} & \textbf{Công việc và sản phẩm} & \textbf{Tiêu chí nghiệm thu (DoD)} \\
+\midrule
+0. Khởi động & 1 & Phân tích bài toán (báo cáo BA), thiết lập môi trường, cấu hình, Git. & BA được duyệt; môi trường chạy được torch CUDA. \\
+1. Dữ liệu & 1--2 & Kiểm tra dataset, parser view hierarchy, build ảnh + SQLite, EDA và biểu đồ. & Số bản ghi khớp nguồn; không có view hierarchy rỗng (nếu có thì STOP); chạy lại idempotent; test đạt. \\
+2. Truy hồi & 3--5 & Embedding CLIP (B-32 pad/crop, L-14 pad), FAISS, BM25, SearchEngine, fusion, đánh giá, phân cụm, benchmark HNSW. & Bảng so sánh đủ các phương pháp; $\alpha$ chọn trên val; truy vấn demo hợp lý; cluster\_id cập nhật cho toàn bộ kho. \\
+3. Ứng dụng & 6--7 & Giao diện Gradio, trợ lý LLM, đánh giá chatbot, đo độ trễ, kiểm định bootstrap. & Kịch bản UC01--UC06 chạy đúng; đạt NFR01, NFR02, NFR06. \\
+4. Tài liệu & 7--8 & Báo cáo kỹ thuật, slide, video demo, đóng gói nộp bài. & Báo cáo biên dịch được; slide bao phủ đủ nội dung; tái lập được từ README. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Các mốc chính}
+
+\begin{itemize}
+  \item \textbf{M0 (cuối tuần 1):} báo cáo BA hoàn thành, môi trường sẵn sàng.
+  \item \textbf{M1 (cuối tuần 2):} dữ liệu sẵn sàng: SQLite, ảnh, EDA và kiểm thử parser.
+  \item \textbf{M2 (cuối tuần 5):} lõi truy hồi và bảng kết quả đánh giá trên test, kết quả phân cụm.
+  \item \textbf{M3 (cuối tuần 7):} bản demo hoàn chỉnh gồm ứng dụng web và trợ lý, có đánh giá trợ lý.
+  \item \textbf{M4 (cuối tuần 8):} nộp báo cáo, slide, mã nguồn và video demo.
+\end{itemize}
+
+\subsection{Quản lý rủi ro}
+
+\begin{table}[H]
+\centering
+\caption{Rủi ro chính và biện pháp giảm thiểu.}
+\label{tab:risks}
+\small
+\begin{tabularx}{\linewidth}{@{}L{4.2cm}C{1.4cm}X@{}}
+\toprule
+\textbf{Rủi ro} & \textbf{Mức} & \textbf{Biện pháp} \\
+\midrule
+Phiên bản dataset không có view hierarchy & Cao & Kiểm tra streaming trước khi tải toàn bộ; quy tắc STOP; ghim revision dữ liệu. \\
+Rò rỉ dữ liệu làm kết quả đánh giá ảo & Cao & Không đưa caption vào BM25; chọn mô hình và $\alpha$ chỉ trên val. \\
+Thiếu bộ nhớ GPU khi encode ViT-L/14 & Trung bình & Chạy fp16, giảm batch size, cache embedding theo fingerprint. \\
+LLM bịa thông tin, sai định dạng & Trung bình & Lược đồ công cụ chặt, kiểm tra phía máy chủ, lời nhắc ràng buộc, hậu xử lý, bộ kịch bản kiểm thử tự động. \\
+Chi phí và giới hạn API LLM & Thấp & Dùng gpt-4o-mini, giới hạn token và số vòng tool; tìm kiếm cục bộ không phụ thuộc API. \\
+Chậm tiến độ do phụ thuộc giữa các mô-đun & Trung bình & Thống nhất giao diện \code{SearchEngine} sớm (tuần 3); làm song song thiết kế UI/trợ lý trong giai đoạn 2. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Kế hoạch đánh giá giải pháp}
+\label{sec:eval}
+% =====================================================================
+
+\subsection{\texorpdfstring{Đánh giá truy hồi Văn bản $\rightarrow$ Ảnh}{Đánh giá truy hồi Văn bản → Ảnh}}
+
+\begin{itemize}
+  \item \textbf{Giao thức:} kho tìm kiếm là toàn bộ màn hình tập test (khoảng 4.300); mỗi câu trong 5 câu mô tả là một truy vấn (khoảng 21.500 truy vấn); đáp án đúng duy nhất là màn hình gốc của câu mô tả.
+  \item \textbf{Phân chia dữ liệu:} tập val dùng để chọn mô hình CLIP và trọng số $\alpha$ (quét $\alpha \in \{0; 0{,}1; \dots; 1\}$); tập test chỉ dùng để báo cáo kết quả cuối. Toàn bộ kho dùng cho demo và phân cụm.
+  \item \textbf{Chỉ số:} Recall@$K$ ($K = 1, 5, 10$), MRR và Median Rank:
+  \[
+    \mathrm{R@}K=\frac{1}{|Q|}\sum_{q\in Q}\mathbb{1}[\mathrm{rank}_q\le K],\qquad
+    \mathrm{MRR}=\frac{1}{|Q|}\sum_{q\in Q}\frac{1}{\mathrm{rank}_q}.
+  \]
+  \item \textbf{Phương pháp so sánh:} BM25; CLIP B-32 (crop) và B-32 (pad) để đo ảnh hưởng tiền xử lý; CLIP L-14 (pad) để đo ảnh hưởng kích thước mô hình; Hybrid RRF; Hybrid có trọng số. Mốc ngẫu nhiên: R@10 $\approx 10/|\text{gallery}|$.
+  \item \textbf{Phân tích chi tiết:} theo danh mục ứng dụng, theo độ dài văn bản giao diện (đặc biệt nhóm màn hình không có chữ), và ví dụ định tính nơi mỗi phương pháp thắng.
+  \item \textbf{Kiểm định thống kê:} bootstrap 1.000 lần, lấy mẫu có hoàn lại theo màn hình (giữ nguyên 5 truy vấn của mỗi màn hình), seed 42; báo cáo khoảng tin cậy 95\% cho chỉ số và cho hiệu ghép cặp giữa phương pháp lai và từng phương pháp đơn lẻ.
+\end{itemize}
+
+\subsection{\texorpdfstring{Đánh giá truy hồi Ảnh $\rightarrow$ Ảnh}{Đánh giá truy hồi Ảnh → Ảnh}}
+
+\begin{itemize}
+  \item \textbf{Ảnh ngữ nghĩa $\rightarrow$ ảnh chụp:} truy vấn là ảnh ngữ nghĩa (bản đồ màu thành phần) của màn hình test, đáp án là ảnh chụp tương ứng; mô phỏng việc tải lên bản khung bố cục. Chỉ số: Recall@$K$, MRR, MedR.
+  \item \textbf{Cùng ứng dụng:} truy vấn là một ảnh chụp test, kho là các ảnh test còn lại; kết quả đúng nếu cùng ứng dụng. Chỉ số: P@5, P@10, mAP@10, so với mốc ngẫu nhiên tính giải tích.
+\end{itemize}
+
+\subsection{Đánh giá phân cụm}
+
+Hệ số silhouette trên mẫu 5.000 điểm cho từng $K$; trực quan hoá t-SNE; kiểm tra định tính các màn hình gần tâm cụm và từ khoá TF-IDF của từng cụm để đánh giá ý nghĩa chức năng.
+
+\subsection{Đánh giá trợ lý hội thoại}
+
+Bộ khoảng 20 kịch bản tự xây dựng, gọi API thật, phủ các nhóm: tìm bằng tiếng Việt, tiếng Anh, có lọc danh mục, hỏi tiếp theo thứ tự, so sánh, tìm bằng ảnh và câu hỏi ngoài phạm vi (kỳ vọng không gọi công cụ). Các chỉ số được chấm tự động: tỉ lệ chọn đúng tập công cụ, tham số hợp lệ, hiểu tham chiếu thứ tự, bám sát (thành phần được nêu có trong dữ liệu công cụ), trích dẫn [\#id] hợp lệ, độ trễ p50/p95, số token và chi phí. Bổ sung kiểm thử với client giả cho các trường hợp lỗi: thiếu khoá API, lỗi API, thiếu ảnh, vượt giới hạn vòng công cụ.
+
+\subsection{Đánh giá hiệu năng và yêu cầu phi chức năng}
+
+Đo thời gian sinh embedding cho toàn bộ kho; so sánh Flat và HNSW theo độ phủ@10 so với Flat, thời gian truy vấn và bộ nhớ; đo độ trễ đầu--cuối p50/p95 trên 50 truy vấn cho mỗi chế độ sau bước warm-up. Các NFR còn lại được kiểm chứng như cột cuối Bảng~\ref{tab:nfr}.
+
+\subsection{Tiêu chí nghiệm thu}
+
+\begin{table}[H]
+\centering
+\caption{Tiêu chí nghiệm thu dự kiến.}
+\label{tab:accept}
+\small
+\begin{tabularx}{\linewidth}{@{}L{4.3cm}X@{}}
+\toprule
+\textbf{Khía cạnh} & \textbf{Tiêu chí đạt} \\
+\midrule
+Chất lượng truy hồi & Mọi phương pháp vượt xa mốc ngẫu nhiên; phương pháp lai tốt hơn phương pháp đơn lẻ tốt nhất về R@10 và MRR, với khoảng tin cậy 95\% của hiệu không chứa 0. \\
+Tính khách quan & Siêu tham số chỉ chọn trên val; caption không có trong chỉ mục; kết quả tái lập khi chạy lại. \\
+Hiệu năng & p95 truy hồi $<$ 1\,s (NFR01); p95 trợ lý $<$ 10\,s (NFR02). \\
+Trợ lý & Chọn đúng công cụ $\ge$ 90\% số lượt; 100\% trích dẫn hợp lệ; không bịa thành phần trên bộ kịch bản. \\
+Phần mềm & Toàn bộ kiểm thử pytest đạt; kịch bản demo UC01--UC06 chạy đúng. \\
+Tri thức & Trả lời được bốn câu hỏi: CLIP so với BM25; lợi ích và chiến lược kết hợp; ý nghĩa của các cụm; độ tin cậy của trợ lý. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Phân chia công việc và tiến độ}
+% =====================================================================
+
+\subsection{Phân công theo thành viên}
+
+Công việc được chia theo mô-đun để giảm phụ thuộc và cho phép làm song song. Trưởng nhóm điều phối, thống nhất giao diện giữa các mô-đun và rà soát mã nguồn.
+
+\begin{table}[H]
+\centering
+\caption{Phân công nhiệm vụ.}
+\label{tab:roles}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}L{2.6cm}X@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Vai trò} & \textbf{Nhiệm vụ chính} \\
+\midrule
+\textcolor{mHL}{\rule{6pt}{6pt}}~\textbf{Nguyễn Hải Long} & Trưởng nhóm; truy hồi \& đánh giá & Điều phối, kiến trúc và cấu hình; thiết lập môi trường; embedding CLIP, chỉ mục FAISS/HNSW; SearchEngine và fusion; bộ đánh giá, chọn $\alpha$, bootstrap, đo độ trễ; đóng gói và nghiệm thu. \\
+\textcolor{mDL}{\rule{6pt}{6pt}}~\textbf{Phạm Đức Long} & Dữ liệu \& khai phá dữ liệu & Kiểm tra dataset, parser view hierarchy, build ảnh và SQLite; EDA và biểu đồ; chỉ mục BM25; phân cụm K-means, silhouette, t-SNE, đặt tên cụm; kiểm thử tích hợp. \\
+\textcolor{mDK}{\rule{6pt}{6pt}}~\textbf{Đặng Đình Khánh} & Ứng dụng, trợ lý \& tài liệu & Khảo sát công cụ và tài liệu liên quan; thiết kế giao diện; ứng dụng Gradio; trợ lý LLM (công cụ, prompt, state phiên); đánh giá chatbot; báo cáo LaTeX, slide và video demo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ma trận trách nhiệm RACI theo gói công việc (R: thực hiện, A: chịu trách nhiệm cuối, C: tham vấn, I: được thông báo).}
+\label{tab:raci}
+\small
+\begin{tabularx}{\linewidth}{@{}XC{2.3cm}C{2.3cm}C{2.3cm}@{}}
+\toprule
+\textbf{Gói công việc} & \textbf{Hải Long} & \textbf{Đức Long} & \textbf{Đình Khánh} \\
+\midrule
+Phân tích bài toán (BA) & A/R & R & R \\
+Dữ liệu, parser, SQLite, EDA & C & A/R & I \\
+Embedding, chỉ mục, fusion & A/R & C & I \\
+Đánh giá truy hồi, bootstrap & A/R & C & I \\
+Phân cụm và diễn giải & C & A/R & I \\
+Ứng dụng web và trợ lý LLM & C & I & A/R \\
+Đánh giá trợ lý & C & I & A/R \\
+Kiểm thử tích hợp & A & R & R \\
+Báo cáo, slide, video & C & C & A/R \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Biểu đồ Gantt}
+
+Hình~\ref{fig:gantt} trình bày tiến độ 8 tuần. Màu thanh thể hiện người phụ trách chính: \textcolor{mHL}{\rule{8pt}{6pt}} Nguyễn Hải Long, \textcolor{mDL}{\rule{8pt}{6pt}} Phạm Đức Long, \textcolor{mDK}{\rule{8pt}{6pt}} Đặng Đình Khánh, \textcolor{mALL}{\rule{8pt}{6pt}} cả nhóm; hình thoi là mốc nghiệm thu.
+
+\ganttset{
+  hl/.style={bar/.append style={fill=mHL}},
+  dl/.style={bar/.append style={fill=mDL}},
+  dk/.style={bar/.append style={fill=mDK}},
+  all/.style={bar/.append style={fill=mALL}}}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{ganttchart}[
+    hgrid, vgrid={*1{dotted}},
+    x unit=1.25cm, y unit chart=0.52cm, y unit title=0.6cm,
+    title/.style={fill=gray!15, draw=gray!60},
+    title label font=\small\bfseries,
+    bar height=0.55, bar top shift=0.22,
+    bar/.style={draw=none},
+    bar label font=\small,
+    group/.append style={draw=none, fill=black!70},
+    group left shift=0, group right shift=0,
+    group peaks height=0, group peaks width=0, group peaks tip position=0,
+    group label font=\small\bfseries,
+    group height=0.25, group top shift=0.4,
+    milestone/.append style={fill=red!70!black, draw=none},
+    milestone label font=\small\itshape,
+    milestone height=0.6, milestone top shift=0.2,
+    inline=false
+  ]{1}{8}
+  \gantttitle{Tuần}{8} \\
+  \gantttitlelist{1,...,8}{1} \\
+  \ganttgroup{Giai đoạn 0--1: Khởi động \& dữ liệu}{1}{2} \\
+  \ganttbar[all]{Phân tích bài toán, báo cáo BA}{1}{1} \\
+  \ganttbar[hl]{Thiết lập môi trường, cấu hình, Git}{1}{1} \\
+  \ganttbar[dl]{Kiểm tra dataset (streaming, STOP)}{1}{1} \\
+  \ganttbar[dl]{Parser view hierarchy + kiểm thử}{1}{2} \\
+  \ganttbar[dl]{Build ảnh, SQLite; EDA và biểu đồ}{2}{2} \\
+  \ganttbar[dk]{Khảo sát công cụ, tài liệu liên quan}{1}{2} \\
+  \ganttmilestone{M0--M1: BA \& dữ liệu sẵn sàng}{2} \\
+  \ganttgroup{Giai đoạn 2: Truy hồi \& khai phá}{3}{5} \\
+  \ganttbar[hl]{Embedding CLIP B-32/L-14, FAISS}{3}{3} \\
+  \ganttbar[dl]{Chỉ mục BM25 (ui\_text + tên app)}{3}{3} \\
+  \ganttbar[hl]{SearchEngine, RRF, weighted fusion}{4}{4} \\
+  \ganttbar[hl]{Đánh giá val/test, chọn $\alpha$, HNSW}{4}{5} \\
+  \ganttbar[dl]{Phân cụm K-means, silhouette, t-SNE}{4}{5} \\
+  \ganttbar[dk]{Thiết kế UI, công cụ \& prompt trợ lý}{3}{5} \\
+  \ganttmilestone{M2: Lõi truy hồi \& kết quả đánh giá}{5} \\
+  \ganttgroup{Giai đoạn 3: Ứng dụng \& trợ lý}{6}{7} \\
+  \ganttbar[dk]{Ứng dụng Gradio bốn tab}{6}{6} \\
+  \ganttbar[dk]{Trợ lý LLM (function calling, state)}{6}{7} \\
+  \ganttbar[dk]{Đánh giá trợ lý (20 kịch bản)}{7}{7} \\
+  \ganttbar[hl]{Đo độ trễ, bootstrap, same-app}{7}{7} \\
+  \ganttbar[dl]{Kiểm thử tích hợp, sửa lỗi}{6}{7} \\
+  \ganttmilestone{M3: Bản demo hoàn chỉnh}{7} \\
+  \ganttgroup{Giai đoạn 4: Tài liệu \& nộp bài}{7}{8} \\
+  \ganttbar[dk]{Báo cáo kỹ thuật LaTeX}{7}{8} \\
+  \ganttbar[dk]{Slide, video demo}{8}{8} \\
+  \ganttbar[hl]{Rà soát, đóng gói, nghiệm thu}{8}{8} \\
+  \ganttmilestone{M4: Nộp sản phẩm}{8}
+\end{ganttchart}}
+\caption{Biểu đồ Gantt kế hoạch thực hiện 8 tuần.}
+\label{fig:gantt}
+\end{figure}
+
+\subsection{Phối hợp nhóm}
+
+\begin{itemize}
+  \item Họp ngắn hằng tuần để cập nhật tiến độ và vướng mắc; rà soát cuối mỗi giai đoạn theo tiêu chí DoD.
+  \item Mã nguồn quản lý trên Git; mỗi mô-đun có kiểm thử pytest; thành viên khác rà soát trước khi gộp.
+  \item Giao diện giữa các mô-đun (lược đồ SQLite, API \code{search\_text} và \code{search\_image} của \code{SearchEngine}) được thống nhất sớm để làm song song.
+  \item Tài liệu, docstring và nhãn biểu đồ viết bằng tiếng Việt; tên biến, hàm và commit message bằng tiếng Anh.
+\end{itemize}
+
+\bibliographystyle{unsrtnat}
+\bibliography{../report/references}
+
+\end{document}
