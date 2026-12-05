@@ -1,0 +1,290 @@
+% =====================================================================
+% ScreenSeek — Báo cáo rút gọn (~10 trang) nộp Canvas
+% Biên dịch: XeLaTeX  (latexmk -xelatex main.tex)  — Overleaf: Compiler = XeLaTeX
+% Bản đầy đủ: ../report/main.tex
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Font (giống report/) ----------
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.95]
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=3em
+
+% ---------- Trình bày ----------
+\usepackage[left=2.5cm,right=2cm,top=2.2cm,bottom=2.2cm,headheight=15pt]{geometry}
+\linespread{1.35}
+\usepackage{microtype}
+\usepackage{titlesec}
+\titleformat{\section}{\bfseries\large}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\titlespacing*{\paragraph}{0pt}{5pt}{0.8em}
+\setlength{\parskip}{3pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape ScreenSeek -- Báo cáo rút gọn}\fancyhead[R]{\small\itshape Khai phá dữ liệu và học máy}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs,tabularx,array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{subcaption}
+\usepackage[shortlabels]{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\bibsep}{1pt}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\abstractname}{Tóm tắt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\sys}{\textsc{ScreenSeek}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ======================= Bìa gọn =======================
+\thispagestyle{empty}
+\begin{center}
+{\bfseries TRƯỜNG ĐẠI HỌC PHENIKAA -- TRƯỜNG CÔNG NGHỆ THÔNG TIN PHENIKAA\par}
+\vspace{2pt}
+{Báo cáo Miniproject học phần \textbf{Khai phá dữ liệu và học máy}\par}
+\vspace{10pt}
+{\LARGE\bfseries ScreenSeek\par}
+\vspace{4pt}
+{\large\bfseries Truy hồi lai đa phương thức màn hình giao diện di động\\ tích hợp trợ lý hội thoại dựa trên mô hình ngôn ngữ lớn\par}
+\vspace{8pt}
+\begin{tabular}{@{}l@{\quad}l@{}}
+Giảng viên hướng dẫn: & \textbf{PGS. TS. Phạm Tiến Lâm} \\
+Nhóm thực hiện:       & Nguyễn Hải Long \;·\; Phạm Đức Long \;·\; Đặng Đình Khánh \\
+\end{tabular}\par
+\vspace{4pt}
+{Hà Nội, tháng 11 năm 2026\par}
+\end{center}
+\vspace{2pt}\noindent\rule{\linewidth}{0.4pt}
+
+\begin{abstract}
+\noindent Khi thiết kế một màn hình mới, lập trình viên và nhà thiết kế thường tìm màn hình tương tự của các ứng dụng có sẵn để tham khảo. Báo cáo này nghiên cứu bài toán truy hồi ảnh màn hình giao diện di động bằng mô tả ngôn ngữ tự nhiên trên tập RICO-Screen2Words (22.417 màn hình, 6.269 ứng dụng Android). Mỗi màn hình được biểu diễn bằng văn bản trích từ cây giao diện (đánh chỉ mục BM25, làm baseline) và embedding ảnh CLIP; hai tín hiệu được kết hợp bằng Reciprocal Rank Fusion hoặc tổ hợp có trọng số. Trên 21.550 truy vấn của tập test, CLIP ViT-L/14 vượt baseline BM25 (Recall@10 0,339 so với 0,248), và kết hợp có trọng số đạt kết quả tốt nhất (Recall@10 0,385, MRR 0,238), với khác biệt có ý nghĩa thống kê theo bootstrap. Đệm ảnh thành hình vuông tốt hơn cắt giữa; phân cụm K-means trên embedding ảnh phát hiện 10 nhóm màn hình có ý nghĩa chức năng. Kết quả được tích hợp vào một ứng dụng web có trợ lý hội thoại.
+
+\smallskip\noindent\textbf{Từ khoá:} truy hồi đa phương thức, giao diện di động, CLIP, BM25, tìm kiếm lai, phân cụm.
+\end{abstract}
+
+% ======================= 1 =======================
+\section{Giới thiệu}
+
+Tìm tham chiếu giao diện là nhu cầu phổ biến trong phát triển phần mềm, đến mức đã có dịch vụ thương mại chuyên phục vụ việc này~\cite{mobbin}. Tuy nhiên, tìm theo từ khoá chỉ khớp được chữ xuất hiện trên màn hình và không hiểu bố cục, còn tìm theo ảnh lại bỏ qua phần chữ vốn chiếm tỉ lệ lớn trên giao diện. Một màn hình về bản chất là đối tượng \emph{đa phương thức}: vừa là ảnh, vừa chứa văn bản có cấu trúc trong cây giao diện (\emph{view hierarchy}).
+
+\paragraph{Bài toán.} Cho kho $\mathcal{D} = \{d_1,\dots,d_N\}$, mỗi màn hình $d_i = (I_i, T_i, M_i)$ gồm ảnh chụp $I_i$, văn bản giao diện $T_i$ và siêu dữ liệu $M_i$. Với truy vấn văn bản (hoặc ảnh) $q$, cần xây dựng hàm điểm $s(q, d_i)$ và trả về $\mathcal{R}_k(q) = \operatorname{top\text{-}k}_{d_i} s(q, d_i)$. Đây là bài toán truy hồi thông tin đa phương thức, đánh giá bằng các chỉ số xếp hạng, theo chuỗi \emph{Dữ liệu $\rightarrow$ Biểu diễn $\rightarrow$ Truy hồi/Khai phá $\rightarrow$ Đánh giá $\rightarrow$ Tri thức}.
+
+\paragraph{Câu hỏi nghiên cứu.} \textbf{RQ1:} CLIP không tinh chỉnh truy hồi màn hình hiệu quả đến đâu so với baseline BM25, và tiền xử lý ảnh, kích thước mô hình ảnh hưởng thế nào? \textbf{RQ2:} Kết hợp hai tín hiệu có tốt hơn từng phương pháp đơn lẻ, và chiến lược nào (theo thứ hạng hay theo điểm) hiệu quả hơn? \textbf{RQ3:} Phân cụm trên embedding ảnh có phát hiện được nhóm màn hình có ý nghĩa chức năng không?
+
+\paragraph{Đóng góp.} (i) Quy trình truy hồi lai có thể tái lập, kết hợp BM25 trên văn bản giao diện với embedding CLIP; (ii) đánh giá có kiểm soát trên 21.550 truy vấn gồm baseline, ablation và khoảng tin cậy bootstrap; (iii) phân tích theo lượng chữ trên màn hình, lỗi điển hình và phân cụm có diễn giải; (iv) nguyên mẫu ứng dụng web có trợ lý hội thoại.
+
+% ======================= 2 =======================
+\section{Nghiên cứu liên quan}
+
+RICO~\cite{deka2017rico} cung cấp ảnh chụp và cây giao diện của ứng dụng Android; Screen2Words~\cite{wang2021screen2words} bổ sung câu tóm tắt do người viết cho từng màn hình. Các hệ thống truy hồi giao diện như Swire~\cite{huang2019swire} (truy vấn bằng bản phác), Screen2Vec~\cite{li2021screen2vec} và VINS~\cite{bunian2021vins} đều huấn luyện mô hình chuyên biệt và chủ yếu nhận truy vấn là ảnh. CLIP~\cite{radford2021clip} và ALIGN~\cite{jia2021align} học biểu diễn chung ảnh--văn bản bằng học tương phản, cho phép truy hồi zero-shot; OpenCLIP~\cite{ilharco2021openclip,cherti2023openclip} cung cấp mô hình mở huấn luyện trên LAION~\cite{schuhmann2022laion}. Trong truy hồi lai, BM25~\cite{robertson2009bm25} thường được kết hợp với truy hồi dày đặc~\cite{karpukhin2020dpr} bằng RRF~\cite{cormack2009rrf} hoặc tổ hợp lồi của điểm; Bruch và cộng sự~\cite{bruch2023fusion} cho thấy tổ hợp lồi thường tốt hơn RRF. Đề tài không đề xuất mô hình mới mà so sánh có kiểm soát các lựa chọn này trên ảnh giao diện, với truy vấn ngôn ngữ tự nhiên.
+
+% ======================= 3 =======================
+\section{Dữ liệu và phân tích khám phá}
+
+Dữ liệu là bộ \textbf{RICO-Screen2Words} trên Hugging Face, giấy phép CC-BY-4.0, phiên bản được ghim tại revision \code{fcd10c2} (kho \code{rootsautomation/RICO-Screen2Words}). Mỗi màn hình có ảnh chụp, ảnh ngữ nghĩa, cây giao diện JSON, 5 câu tóm tắt tiếng Anh và siêu dữ liệu ứng dụng. Tiền xử lý gồm: thu nhỏ ảnh về cạnh dài 1024 điểm ảnh; duyệt đệ quy cây giao diện (chỉ nút hiển thị) để lấy \code{ui\_text} (chữ \code{text} và \code{content-desc}, đã loại trùng) và thống kê thành phần theo 14 loại; lưu siêu dữ liệu vào SQLite. Không có bản ghi nào lỗi phân tích cú pháp.
+
+\begin{table}[H]
+\centering
+\caption{Thống kê mô tả tập dữ liệu.}
+\label{tab:stats}
+\small
+\begin{tabular}{@{}lr@{\qquad}lr@{}}
+\toprule
+Train / val / test & 15.743 / 2.364 / 4.310 & Độ dài câu tóm tắt TB / trung vị & 6,57 / 7 từ \\
+Tổng số màn hình & 22.417 & \code{ui\_text} TB / trung vị & 219 / 141 ký tự \\
+Số ứng dụng & 6.269 & \code{ui\_text} rỗng & 321 (1,43\%) \\
+Số câu tóm tắt & 112.085 & Màn hình nhiều nhất / ứng dụng & 45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.44\linewidth}\centering\includegraphics[width=\linewidth]{ui_text_length_hist.png}\caption{Độ dài \code{ui\_text}}\end{subfigure}\hfill
+\begin{subfigure}{0.52\linewidth}\centering\includegraphics[width=\linewidth]{component_distribution.png}\caption{Phân bố loại thành phần}\end{subfigure}
+\caption{Phân tích khám phá dữ liệu.}
+\label{fig:eda}
+\end{figure}
+
+Từ EDA rút ra ba nhận xét định hướng thiết kế. (1) Câu tóm tắt rất ngắn, gần với truy vấn thật, nên được dùng làm truy vấn đánh giá. (2) \code{ui\_text} lệch phải mạnh (Hình~\ref{fig:eda}a): nhiều màn hình rất ít chữ, khi đó tín hiệu thị giác là cần thiết. (3) Thành phần bố cục chiếm 53\%, chữ 21,5\%, hình 10,6\%, nút và ô nhập chỉ khoảng 5\% (Hình~\ref{fig:eda}b); thông tin nhận diện nằm ở chữ và hình, gợi ý \emph{tìm kiếm lai}. Ngoài ra, câu tóm tắt mô tả \emph{mục đích} (``page displaying different categories'') còn giao diện chứa \emph{nội dung} cụ thể (``Tech | Family | \ldots''), tạo khoảng cách từ vựng cho BM25. Hạn chế của dữ liệu: chỉ có ứng dụng Android khoảng năm 2017, văn bản tiếng Anh, và mỗi câu tóm tắt chỉ gắn với đúng một màn hình.
+
+% ======================= 4 =======================
+\section{Phương pháp}
+
+\paragraph{Biểu diễn và baseline.} \textbf{BM25}~\cite{robertson2009bm25} trên \code{ui\_text} cùng tên ứng dụng ($k_1 = 1{,}5$, $b = 0{,}75$; tách từ theo \code{[a-z0-9]+}, bỏ từ dừng) là baseline chính: đơn giản, không cần GPU và dùng đúng thông tin một công cụ tìm theo từ khoá có. \textbf{CLIP} ánh xạ ảnh và văn bản vào cùng không gian; điểm là cosin $s_{\text{CLIP}}(q,d) = \cos\big(f_T(q), f_I(I_d)\big)$. Hai mô hình OpenCLIP được dùng: ViT-B/32 và ViT-L/14 (LAION-2B). Bộ tiền xử lý mặc định của CLIP cắt giữa ảnh, làm mất khoảng 44\% diện tích ảnh dọc 9:16, đúng ở thanh tiêu đề và thanh điều hướng; vì vậy ảnh được \emph{đệm} thành hình vuông nền trắng (cắt giữa giữ lại làm ablation). CLIP đơn lẻ là baseline thứ hai. Embedding được chuẩn hoá L2 và đánh chỉ mục bằng FAISS~\cite{johnson2019faiss} (Flat; HNSW~\cite{malkov2018hnsw} để so sánh).
+
+\paragraph{Phương pháp đối sánh: kết hợp lai.} Mỗi phương pháp lấy top-100 ứng viên. \emph{RRF}~\cite{cormack2009rrf} chỉ dùng thứ hạng: $s_{\text{RRF}}(d) = \sum_m 1/(60 + r_m(d))$. \emph{Kết hợp có trọng số} dùng điểm đã chuẩn hoá min--max trên top-100:
+\begin{equation}
+s_\alpha(d) = \alpha\,\hat{s}_{\text{CLIP}}(d) + (1-\alpha)\,\hat{s}_{\text{BM25}}(d), \qquad \alpha \in [0,1].
+\end{equation}
+Giả định là hai tín hiệu bổ sung cho nhau: BM25 mạnh khi truy vấn chứa từ có trên giao diện, CLIP mạnh khi truy vấn mô tả bố cục hay mục đích.
+
+\paragraph{Phân cụm.} K-means~\cite{lloyd1982kmeans} trên embedding ảnh CLIP B-32 của 22.417 màn hình, $K \in \{6, 8, 10, 12, 15, 20\}$, chọn theo hệ số silhouette~\cite{rousseeuw1987silhouette}; cụm được diễn giải bằng từ TF-IDF nổi bật của câu tóm tắt (chỉ dùng để đặt tên sau khi phân cụm) và trực quan hoá bằng t-SNE~\cite{vandermaaten2008tsne}.
+
+% ======================= 5 =======================
+\section{Thiết lập thực nghiệm}
+
+\paragraph{Môi trường.} Windows 11, GPU RTX 3060 12\,GB, Python 3.11; PyTorch~\cite{paszke2019pytorch} 2.14.1, open-clip-torch 3.3.0, faiss-cpu 1.15.1, rank-bm25~\cite{rankbm25} 0.2.2, scikit-learn~\cite{pedregosa2011sklearn} 1.9.1. Seed cố định bằng 42; mọi tham số nằm trong một tệp cấu hình.
+
+\paragraph{Chia dữ liệu và chọn siêu tham số.} Không có bước huấn luyện. Tập \textbf{val} (2.364 màn hình) dùng để chọn mô hình CLIP cho phương pháp lai và $\alpha$ (lưới bước 0,1); tập \textbf{test} (4.310 màn hình) chỉ dùng để báo cáo. Toàn bộ 22.417 màn hình dùng cho phân cụm và ứng dụng.
+
+\paragraph{Chống rò rỉ và so sánh công bằng.} Câu tóm tắt \emph{không} được đưa vào chỉ mục BM25 vì chúng là truy vấn đánh giá. Mọi phương pháp dùng chung kho tìm kiếm, tập truy vấn, bước tiền xử lý, độ sâu ứng viên top-100 và bộ mã đánh giá.
+
+\paragraph{Giao thức và chỉ số.} \emph{Văn bản $\rightarrow$ Ảnh:} kho 4.310 màn hình test, mỗi câu tóm tắt là một truy vấn ($|Q| = 21.550$), đáp án duy nhất là màn hình gốc. Chỉ số: $\mathrm{R@}K = \frac{1}{|Q|}\sum_q \mathbb{1}[\mathrm{rank}_q \le K]$, $\mathrm{MRR} = \frac{1}{|Q|}\sum_q 1/\mathrm{rank}_q$ và Median Rank; R@10 ngẫu nhiên $\approx 0{,}0023$. \emph{Ảnh $\rightarrow$ Ảnh:} (i) ảnh ngữ nghĩa $\rightarrow$ ảnh chụp; (ii) ảnh chụp $\rightarrow$ màn hình cùng ứng dụng, đo P@$K$ và mAP@10. Khoảng tin cậy 95\% tính bằng bootstrap~\cite{efron1993bootstrap} 1.000 lần, lấy mẫu theo màn hình.
+
+% ======================= 6 =======================
+\section{Kết quả}
+
+\begin{table}[H]
+\centering
+\caption{Truy hồi Văn bản $\rightarrow$ Ảnh trên tập test (4.310 màn hình, 21.550 truy vấn).}
+\label{tab:t2i}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{R@1} & \textbf{R@5} & \textbf{R@10} & \textbf{MRR} & \textbf{MedR}$\downarrow$ \\
+\midrule
+BM25 (baseline)                   & 0,100 & 0,202 & 0,248 & 0,152 & 118 \\
+CLIP B-32 (crop)                  & 0,065 & 0,144 & 0,196 & 0,110 & 144 \\
+CLIP B-32 (pad)                   & 0,071 & 0,159 & 0,211 & 0,120 & 124 \\
+CLIP L-14 (pad)                   & 0,126 & 0,264 & 0,339 & 0,198 & 37 \\
+\midrule
+Hybrid RRF (BM25 + L-14)          & 0,150 & 0,289 & 0,358 & 0,222 & 31 \\
+Hybrid Weighted ($\alpha = 0{,}6$) & \textbf{0,164} & \textbf{0,312} & \textbf{0,385} & \textbf{0,238} & \textbf{29} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{RQ1.} CLIP B-32 thua baseline BM25 (R@10 0,211 so với 0,248), nhưng CLIP L-14 vượt BM25 9,1 điểm R@10 và giảm MedR từ 118 xuống 37. Đệm vuông tốt hơn cắt giữa ở mọi chỉ số (R@10 0,211 so với 0,196). \textbf{RQ2.} Cả hai chiến lược lai đều tốt hơn mọi phương pháp đơn lẻ; kết hợp có trọng số tốt nhất (R@10 0,385, MRR 0,238), tăng 4,6 điểm R@10 và khoảng 20\% MRR so với L-14, trong khi RRF chỉ tăng 1,9 điểm. Bảng~\ref{tab:boot} cho thấy khoảng tin cậy của các hiệu ghép cặp không chứa 0.
+
+\begin{table}[H]
+\centering
+\caption{Khoảng tin cậy bootstrap 95\% (1.000 lần, lấy mẫu theo màn hình).}
+\label{tab:boot}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Phương pháp / hiệu} & \textbf{R@10 [CI 95\%]} & \textbf{MRR [CI 95\%]} \\
+\midrule
+BM25 & 0,248 [0,240; 0,256] & 0,152 [0,146; 0,158] \\
+CLIP L-14 (pad) & 0,339 [0,330; 0,350] & 0,198 [0,192; 0,205] \\
+Hybrid RRF & 0,358 [0,349; 0,368] & 0,222 [0,215; 0,229] \\
+Hybrid Weighted & 0,385 [0,375; 0,395] & 0,238 [0,231; 0,246] \\
+\midrule
+$\Delta$ Weighted $-$ CLIP L-14 & +0,046 [0,041; 0,050] & +0,040 [0,036; 0,043] \\
+$\Delta$ Weighted $-$ BM25 & +0,137 [0,129; 0,145] & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Ảnh $\rightarrow$ Ảnh.} Từ ảnh ngữ nghĩa sang ảnh chụp, CLIP B-32 chỉ đạt R@10 = 0,0037, xấp xỉ ngẫu nhiên (kết quả âm tính). Ở giao thức cùng ứng dụng, CLIP L-14 đạt P@5 = 0,294, P@10 = 0,193 và mAP@10 = 0,299 (B-32: 0,187 / 0,118 / 0,177; ngẫu nhiên: 0,0015 / 0,0015 / 0,0007), tức cao hơn ngẫu nhiên khoảng 130 lần theo P@10.
+
+\paragraph{Phân cụm (RQ3).} Silhouette đạt cực đại tại $K = 10$ nhưng giá trị rất thấp (0,0124). Các cụm vẫn có ý nghĩa chức năng (Hình~\ref{fig:disc}b): cài đặt và danh sách (3.096 màn hình), chào mừng/giới thiệu ứng dụng (1.810), menu và tuỳ chọn (3.418), hình ảnh và thư viện (2.437), đăng nhập và mạng xã hội (3.741), tìm kiếm và màn hình trống (2.691), tin tức và thể thao (1.514), bản đồ và thời tiết (551), hộp thoại thông tin (1.778), mua sắm và ẩm thực (1.381).
+
+\paragraph{Chi phí.} Sinh embedding L-14 cho 22.417 ảnh mất 267,4\,s trên RTX 3060. Độ trễ đầu--cuối của truy vấn văn bản ở chế độ lai là 12,8\,ms (p50) / 19,4\,ms (p95). Chỉ mục HNSW đạt độ phủ@10 0,9998 so với Flat, với 0,10\,ms so với 0,18\,ms mỗi truy vấn.
+
+% ======================= 7 =======================
+\section{Thảo luận}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.43\linewidth}\centering\includegraphics[width=\linewidth]{alpha_sweep_val.png}\caption{Quét $\alpha$ trên tập val}\end{subfigure}\hfill
+\begin{subfigure}{0.54\linewidth}\centering\includegraphics[width=\linewidth]{tsne_clusters.png}\caption{t-SNE theo cụm K-means}\end{subfigure}
+\caption{Ảnh hưởng của trọng số kết hợp và cấu trúc không gian embedding.}
+\label{fig:disc}
+\end{figure}
+
+\paragraph{Vì sao CLIP lớn vượt baseline.} Ảnh giao diện nhiều chữ nhỏ và có bố cục dạng lưới, danh sách, biểu mẫu. ViT-L/14 có độ phân giải và dung lượng lớn hơn nên ``đọc'' được một phần chữ và nắm được bố cục; ablation pad/crop cho thấy giữ nguyên toàn bộ ảnh là quan trọng. Mô hình tổng quát không tinh chỉnh vì vậy dùng được cho ảnh giao diện nếu đủ lớn.
+
+\paragraph{Vì sao kết hợp lai hiệu quả.} Chất lượng đạt cực đại tại $\alpha = 0{,}6$, cao hơn cả hai đầu mút (Hình~\ref{fig:disc}a): hai tín hiệu bổ sung cho nhau. Bảng~\ref{tab:bylen} cho thấy với màn hình không có chữ, CLIP bù cho BM25; RRF lại bị kéo tụt (0,149) vì luôn cộng điểm theo thứ hạng BM25 dù thứ hạng đó gần như ngẫu nhiên, còn kết hợp có trọng số dùng điểm đã chuẩn hoá nên không bị ảnh hưởng (0,285). Điều này phù hợp với phân tích của Bruch và cộng sự~\cite{bruch2023fusion}.
+
+\begin{table}[H]
+\centering
+\caption{Recall@10 theo lượng chữ trên màn hình (tập test).}
+\label{tab:bylen}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Nhóm màn hình} & \textbf{Số MH} & \textbf{BM25} & \textbf{CLIP L-14} & \textbf{RRF} & \textbf{Weighted} \\
+\midrule
+\code{ui\_text} rỗng & 59 & 0,105 & 0,258 & 0,149 & \textbf{0,285} \\
+\code{ui\_text} ngắn ($<$ 50 ký tự) & 535 & 0,248 & 0,316 & 0,313 & -- \\
+\code{ui\_text} dài ($\ge$ 50 ký tự) & 3.775 & 0,248 & 0,342 & 0,365 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Lỗi điển hình.} Với truy vấn chứa từ có nguyên văn trên giao diện, BM25 thắng: \emph{``display of options in a market app''} (màn hình \#144) được BM25 xếp hạng 8, CLIP hạng 38; \emph{``screen showing options in extras''} (\#256) được BM25 xếp hạng 1. Với truy vấn mô tả cấu trúc, CLIP thắng: \emph{``popup page with a question and list of different answers''} (\#223) được CLIP xếp hạng 10 trong khi BM25 xếp hạng 263. Ba kiểu lỗi chính là: truy vấn nói về mục đích trong khi giao diện chứa nội dung; truy vấn nhắc loại ứng dụng (``in a learning app'') mà ảnh không thể hiện; và truy vấn chung chung phù hợp với nhiều màn hình, khiến đáp án duy nhất bị đẩy xuống.
+
+\paragraph{Độ ổn định.} Không có tham số nào được huấn luyện; chỉ mô hình CLIP và $\alpha$ được chọn trên val. Khoảng tin cậy R@10 hẹp (độ rộng khoảng 0,02) và các hiệu ghép cặp có ý nghĩa thống kê, nên thứ hạng giữa các phương pháp ổn định. Tuy vậy val và test cùng phân bố, nên chưa nói lên khả năng khái quát sang nền tảng khác.
+
+\paragraph{Ứng dụng.} Kết quả được hiện thực hoá thành ứng dụng web Gradio~\cite{abid2019gradio} cho phép tìm bằng văn bản hoặc ảnh, xem điểm của từng phương pháp, và hỏi đáp với trợ lý dùng GPT-4o-mini~\cite{openai2024gpt4omini} có gọi công cụ tìm kiếm (mô thức RAG/ReAct~\cite{lewis2020rag,yao2023react}). Trên 20 kịch bản kiểm thử, trợ lý chọn đúng công cụ ở 26/26 lượt, với độ trễ p95 khoảng 6\,giây.
+
+\paragraph{Giới hạn.} Giao thức một đáp án làm các chỉ số là cận dưới; truy hồi từ ảnh khung sang ảnh thật thất bại do khác miền và cần mô hình huấn luyện riêng như Swire~\cite{huang2019swire}; dữ liệu chỉ gồm Android khoảng 2017 và tiếng Anh; CLIP chưa tinh chỉnh và $\alpha$ cố định cho mọi truy vấn; phân cụm có ranh giới mềm; trợ lý mới kiểm thử trên bộ nhỏ.
+
+% ======================= 8 =======================
+\section{Kết luận}
+
+Đề tài so sánh có kiểm soát các cách truy hồi màn hình giao diện bằng mô tả ngôn ngữ tự nhiên. CLIP không tinh chỉnh dùng được cho ảnh giao diện nếu đủ lớn và ảnh được đệm vuông (RQ1). Kết hợp chữ và hình tốt hơn mọi phương pháp đơn lẻ với khác biệt có ý nghĩa thống kê, và kết hợp có trọng số tốt hơn RRF, nhất là trên màn hình ít chữ (RQ2). Phân cụm trên embedding ảnh phát hiện các nhóm chức năng nhận diện được (RQ3). Hướng phát triển gồm tinh chỉnh CLIP trên 78.715 cặp màn hình--câu tóm tắt của tập train, trọng số kết hợp thích nghi theo truy vấn, bổ sung tín hiệu bố cục và đánh giá với người dùng thật.
+
+% ======================= Phân công & AI =======================
+\section*{Phân công và khai báo sử dụng công cụ AI}
+
+\begin{table}[H]
+\centering
+\caption{Phân công và đóng góp của các thành viên.}
+\label{tab:contrib}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.0cm}L{3.1cm}X@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Vai trò} & \textbf{Đóng góp chính} \\
+\midrule
+Nguyễn Hải Long & Trưởng nhóm; truy hồi và đánh giá & Điều phối, kiến trúc và cấu hình; thiết lập môi trường; embedding CLIP, chỉ mục FAISS/HNSW; bộ máy tìm kiếm và kết hợp lai; bộ đánh giá, chọn $\alpha$, bootstrap, đo độ trễ; đóng gói và nghiệm thu. \\
+Phạm Đức Long & Dữ liệu và khai phá dữ liệu & Khảo sát bộ dữ liệu, bộ phân tích cây giao diện, xây dựng ảnh và SQLite; EDA và biểu đồ; chỉ mục BM25; phân cụm K-means, silhouette, t-SNE, đặt tên cụm; kiểm thử tích hợp. \\
+Đặng Đình Khánh & Ứng dụng, trợ lý và tài liệu & Khảo sát công cụ và tài liệu liên quan; thiết kế giao diện; ứng dụng Gradio; trợ lý LLM (công cụ, lời nhắc, trạng thái phiên); đánh giá trợ lý; báo cáo, slide và video demo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Công cụ AI tạo sinh, phạm vi sử dụng và phần việc nhóm tự thực hiện/kiểm chứng.}
+\label{tab:ai}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.0cm}X@{}}
+\toprule
+\textbf{Công cụ} & \textbf{Phạm vi sử dụng} \\
+\midrule
+Claude (Anthropic)~\cite{anthropic_claude} & Gợi ý phương án đề tài và thiết kế thực nghiệm; soạn thảo đặc tả công việc cho từng giai đoạn; soạn bản nháp báo cáo LaTeX và slide. \\
+OpenAI Codex~\cite{openai_codex} & Viết mã nguồn (tiền xử lý, chỉ mục, tìm kiếm, đánh giá, ứng dụng, kiểm thử) theo đặc tả do nhóm duyệt. \\
+Claude Code (Anthropic)~\cite{anthropic_claude} & Chạy kiểm thử, kiểm tra độc lập kết quả của từng giai đoạn trước khi lưu phiên bản. \\
+\midrule
+\textbf{Nhóm tự thực hiện và kiểm chứng} & Chọn đề tài và quyết định các lựa chọn thiết kế; duyệt đặc tả và tiêu chí nghiệm thu từng giai đoạn; chạy lại quy trình và đối chiếu mọi số liệu trong báo cáo với tệp kết quả gốc; rà soát, chỉnh sửa nội dung cuối cùng; trình bày và trả lời câu hỏi. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent GPT-4o-mini~\cite{openai2024gpt4omini} là một thành phần của hệ thống (trợ lý hội thoại), không phải công cụ hỗ trợ viết. Mọi kết quả thực nghiệm do nhóm tự chạy trên dữ liệu công khai. Mã nguồn, dữ liệu và bản báo cáo đầy đủ được nộp kèm.
+
+\small\linespread{1.0}\selectfont
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
