@@ -228,6 +228,97 @@ Weighted fusion đã chọn trên val giảm nhiễu cho truy vấn này, nhưng
 false positive. Image→Image từ ảnh semantic dạng bản đồ màu component rất
 yếu; xem phân tích và giới hạn trong báo cáo, không dùng thay kết quả đo thật.
 
+## Dữ liệu & giấy phép
+
+Nguồn dữ liệu trên [Hugging Face: rootsautomation/RICO-Screen2Words](https://huggingface.co/datasets/rootsautomation/RICO-Screen2Words)
+được máy chủ chuyển hướng sang [bevaya/RICO-Screen2Words](https://huggingface.co/datasets/bevaya/RICO-Screen2Words).
+Revision ghim trong `configs/config.yaml` là **`fcd10c2`**, đầy đủ
+`fcd10c2cda2538ed71b1028984675fa29854283b`. Bộ dữ liệu công bố giấy phép
+[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); khi sử dụng cần ghi
+nguồn, dẫn giấy phép và nêu các thay đổi. Giấy phép dữ liệu không mặc nhiên
+cấp quyền sao chép mọi tài sản giao diện của bên thứ ba.
+
+Trích dẫn hai công trình nguồn:
+
+- Biplab Deka và cộng sự (2017). *Rico: A Mobile App Dataset for Building
+  Data-Driven Design Applications*. UIST, tr. 845–854.
+- Bryan Wang, Gang Li, Xin Zhou, Zhourong Chen, Tovi Grossman và Yang Li (2021).
+  *Screen2Words: Automatic Mobile UI Summarization with Multimodal Learning*.
+  UIST, tr. 498–510.
+
+## Mô hình và thư viện
+
+Các định danh mô hình bên dưới được đối chiếu với `configs/config.yaml`;
+phiên bản thư viện được lấy từ `requirements.txt`.
+
+| Thành phần | Mô hình hoặc phiên bản |
+| --- | --- |
+| OpenCLIP | `open-clip-torch==3.3.0` |
+| CLIP L-14 | `ViT-L-14`, pretrained `laion2b_s32b_b82k`; pad, mô hình mặc định |
+| CLIP B-32 | `ViT-B-32`, pretrained `laion2b_s34b_b79k`; pad/crop và semantic pad |
+| Trợ lý OpenAI | `gpt-4o-mini`; SDK `openai==3.46.0` |
+| PyTorch | `torch==2.14.1+cu126`, `torchvision==0.29.1+cu126` (wheel CUDA 12.6) |
+| FAISS | `faiss-cpu==1.15.1` |
+| BM25 | `rank-bm25==0.2.2` |
+| scikit-learn | `scikit-learn==1.9.1` |
+| Gradio | `gradio==6.31.0` |
+
+`gpt-4o-mini` là tên model API trong cấu hình, không phải phiên bản package
+hay một snapshot cố định. Tìm kiếm mặc định dùng L-14 pad và weighted α=0,6,
+chọn trên val; BM25 chỉ lập chỉ mục `ui_text` + `play_store_name`, không dùng caption.
+
+## Tái lập kết quả chính
+
+Dùng Python 3.11 trong `.venv` do uv tạo. Trên console Windows, chạy Python
+với **`-X utf8`** để đọc/ghi và hiển thị tiếng Việt nhất quán. Từ thư mục gốc,
+sau bước thiết lập môi trường ở trên, chạy lần lượt; chỉ tiếp tục sau khi
+từng lệnh thành công:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -X utf8 scripts/01_inspect_dataset.py
+# Chỉ chạy các bước sau nếu kiểm tra đạt; mã thoát 2 là STOP.
+python -X utf8 scripts/02_build_dataset.py
+python -X utf8 scripts/03_embed.py
+python -X utf8 eval/run_eval.py
+```
+
+Lệnh kiểm tra stream mẫu và ghim revision; lệnh build tải/cache đầy đủ các
+split, kiểm tra view hierarchy, chuẩn bị ảnh, SQLite và EDA. Nếu view hierarchy
+thiếu/rỗng phải dừng, không dùng OCR, caption hoặc dataset khác để thay thế.
+Lệnh embedding tạo bốn bộ vector và các FlatIP; lệnh đánh giá tạo/dùng cache
+BM25, chọn model/alpha trên val rồi đánh giá toàn bộ 21.550 caption test.
+Kết quả chính nằm trong `eval/results/results.json`, `selection.json` và
+`docs/eval_results.md`. Khóa `hybrid` trong kết quả Phase 2 vẫn chỉ RRF;
+weighted được lưu riêng, còn `hybrid` của ứng dụng Phase 3 là weighted.
+
+Các mốc thời gian tham khảo trên RTX 3060 12 GB, Python 3.11/CUDA 12.6,
+lấy từ [báo cáo Phase 1](docs/tasks/phase1_report.md) và
+[báo cáo Phase 2](docs/tasks/phase2_report.md):
+
+| Bước | Thời gian tham khảo và phạm vi số đo |
+| --- | --- |
+| Kiểm tra và tải/build dữ liệu | Báo cáo Phase 1 không lưu thời gian tổng; phụ thuộc mạng, cache và ổ đĩa, chưa có cơ sở để ước tính |
+| Encode B-32 pad / crop | 80,65 / 53,79 giây |
+| Encode semantic B-32 pad | 291,61 giây |
+| Encode L-14 pad | 267,44 giây |
+| Tổng phần encode bốn bộ | Khoảng 11 phút 33 giây, cộng từ bốn số đo trên; chưa gồm tải trọng số, nạp model và tạo index |
+| Chạy lại embedding/index với cache hợp lệ | 5,83 giây; không nạp model hoặc encode lại |
+| `eval/run_eval.py` | Báo cáo Phase 2 không lưu thời gian toàn lệnh; chưa có cơ sở để ước tính lần chạy mới hoặc lần dùng cache |
+
+Đây là các số đo đã có, không phải cam kết thời gian trên máy khác. Khi đã
+có cache hợp lệ, xem hướng dẫn từng phần ở trên để tránh tải/encode lại không
+cần thiết; không dùng thời gian cache để ước tính lần chạy đầu. Pipeline build
+và eval có sinh hình vào `report/figures/`; chỉ chạy khi muốn tái tạo các đầu ra đó.
+
+## Đóng góp thành viên
+
+<!-- planner sẽ cung cấp -->
+
+## Khai báo sử dụng AI
+
+<!-- planner sẽ cung cấp -->
+
 ## Quy ước ngôn ngữ
 
 Tài liệu, báo cáo, docstring, comment và nhãn biểu đồ dùng tiếng Việt. Giữ tên

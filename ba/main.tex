@@ -235,6 +235,27 @@ NFR10 & Khả dụng & Giao diện web, người dùng không cần cài đặt;
 \end{itemize}
 
 % =====================================================================
+\subsection{Ảnh hưởng của giải pháp}
+
+\begin{table}[H]
+\centering
+\caption{Tác động dự kiến của ScreenSeek theo đối tượng và phạm vi.}
+\label{tab:solution-impact}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1.8cm}XX@{}}
+\toprule
+\textbf{Đối tượng} & \textbf{Cục bộ} & \textbf{Toàn cục} \\
+\midrule
+Cá nhân & Rút ngắn thời gian tìm tham chiếu UI cho tác vụ thiết kế; người dùng cần kiểm tra kết quả để tránh sao chép máy móc. & Mở rộng khả năng học và tái sử dụng tri thức thiết kế; lạm dụng mẫu có sẵn có thể làm giảm sáng tạo cá nhân. \\
+Tổ chức & Hỗ trợ chia sẻ mẫu trong nhóm và giảm chi phí tra cứu; gửi ảnh cho API LLM bên ngoài có thể làm lộ dữ liệu riêng tư hoặc thiết kế nội bộ. & Tích luỹ tri thức thiết kế dùng chung giữa các nhóm; phụ thuộc API LLM bên ngoài gây rủi ro về chi phí, tính sẵn sàng và chính sách dữ liệu. \\
+Xã hội & Giúp cộng đồng học tập tiếp cận ví dụ UI; cần ghi nguồn và tôn trọng bản quyền giao diện của bên thứ ba khi tái sử dụng. & Thúc đẩy phổ biến tri thức thiết kế; việc ưu tiên các mẫu phổ biến có thể dẫn tới đồng nhất hoá thiết kế và giảm đa dạng giao diện. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:solution-impact} trình bày các tác động dự kiến, chưa phải hiệu quả đã được đo bằng nghiên cứu người dùng. Để phát huy lợi ích, người dùng cần đánh giá tính phù hợp của mẫu, tuân thủ giấy phép dữ liệu và kiểm tra quyền đối với giao diện gốc trước khi tái sử dụng; giấy phép bộ dữ liệu không mặc nhiên cho phép sao chép mọi tài sản của bên thứ ba. Tổ chức cần hạn chế gửi ảnh chứa dữ liệu nhạy cảm cho API, quản lý quyền truy cập và chi phí dịch vụ; các chức năng tìm kiếm cục bộ giúp duy trì khả năng tra cứu khi API LLM gián đoạn.
+
+% =====================================================================
 \section{Mô tả giải pháp đáp ứng yêu cầu chức năng}
 % =====================================================================
 
