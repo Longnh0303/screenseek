@@ -1,0 +1,126 @@
+\chapter{Thảo luận}
+\label{chap:discussion}
+
+\section{Vì sao CLIP lớn vượt baseline (RQ1)}
+
+Ảnh giao diện khác ảnh tự nhiên ở hai điểm: chứa nhiều chữ nhỏ và có bố cục dạng lưới, danh sách, biểu mẫu. Mô hình ViT-L/14 có độ phân giải đầu vào và dung lượng lớn hơn ViT-B/32, nên có khả năng ``đọc'' một phần chữ trong ảnh và nắm được bố cục tổng thể. Điều này giải thích vì sao CLIP nhỏ thua BM25 nhưng CLIP lớn lại vượt baseline. Kết quả về tiền xử lý củng cố nhận định: cắt giữa làm mất khoảng 44\% diện tích ảnh dọc, đúng ở thanh tiêu đề và thanh điều hướng, và làm giảm chất lượng ở mọi chỉ số. Như vậy, mô hình thị giác--ngôn ngữ tổng quát chưa tinh chỉnh vẫn dùng được cho ảnh giao diện, với điều kiện mô hình đủ lớn và tiền xử lý giữ nguyên nội dung ảnh.
+
+\section{Vì sao kết hợp lai hiệu quả (RQ2)}
+
+\begin{figure}[H]
+\centering
+\figOrTodo[0.7\linewidth]{alpha_sweep_val.png}
+\caption{Ảnh hưởng của trọng số $\alpha$ đến chất lượng truy hồi trên tập val ($\alpha = 0$: chỉ BM25; $\alpha = 1$: chỉ CLIP).}
+\label{fig:alpha}
+\end{figure}
+
+Theo Hình~\ref{fig:alpha}, chất lượng đạt cực đại tại $\alpha = 0{,}6$, cao hơn cả hai đầu mút (chỉ BM25 hoặc chỉ CLIP). Hai nguồn tín hiệu vì vậy \emph{bổ sung} cho nhau thay vì dư thừa.
+
+\paragraph{Theo lượng văn bản giao diện.} Bảng~\ref{tab:bylen} phân tích theo độ dài \code{ui\_text}. Với 59 màn hình test \emph{hoàn toàn không có} văn bản giao diện, BM25 chỉ đạt R@10 = 0,105 nhờ khớp tên ứng dụng, trong khi CLIP L-14 đạt 0,258 và kết hợp có trọng số đạt 0,285. Đây là minh chứng trực tiếp cho vai trò bù trừ của tín hiệu thị giác. Đáng chú ý, RRF trên nhóm này chỉ đạt 0,149, thấp hơn hẳn CLIP. Nguyên nhân là RRF luôn cộng điểm theo thứ hạng của BM25, kể cả khi thứ hạng đó gần như ngẫu nhiên vì màn hình không có chữ. Kết hợp có trọng số dùng điểm số đã chuẩn hoá nên không bị ảnh hưởng theo cách này. Đây là thêm một lý do để chọn kết hợp có trọng số làm chế độ mặc định của hệ thống. Ngược lại, ở nhóm màn hình nhiều chữ, kết hợp mang lại cải thiện rõ nhất so với CLIP (RRF: 0,365 so với 0,342).
+
+\begin{table}[H]
+\centering
+\caption{Recall@10 theo độ dài văn bản giao diện.}
+\label{tab:bylen}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Nhóm màn hình} & \textbf{Số màn hình} & \textbf{BM25} & \textbf{CLIP L-14} & \textbf{Hybrid RRF} \\
+\midrule
+\code{ui\_text} ngắn ($<$ 50 ký tự) & 535   & 0,248 & \textbf{0,316} & 0,313 \\
+\quad trong đó: \code{ui\_text} rỗng$^{*}$ & 59 & 0,105 & \textbf{0,258} & 0,149 \\
+\code{ui\_text} dài ($\ge$ 50 ký tự) & 3.775 & 0,248 & 0,342 & \textbf{0,365} \\
+\bottomrule
+\multicolumn{5}{@{}l}{\footnotesize $^{*}$ Kết hợp có trọng số ($\alpha = 0{,}6$) đạt 0,285 trên nhóm này.}
+\end{tabular}
+\end{table}
+
+Hai quan sát trên phù hợp với phân tích của Bruch và cộng sự~\cite{bruch2023fusion}: RRF bỏ qua độ lớn của điểm số và coi hai nguồn tín hiệu ngang nhau, nên kém hiệu quả khi một tín hiệu mạnh hơn hẳn hoặc không mang thông tin; tổ hợp có trọng số trên điểm đã chuẩn hoá tự giảm ảnh hưởng của tín hiệu yếu và chỉ cần một tập kiểm định nhỏ để chọn trọng số.
+
+\section{Phân tích theo danh mục ứng dụng}
+
+\paragraph{Theo danh mục ứng dụng.} Bảng~\ref{tab:bycat} và Hình~\ref{fig:bycat} cho thấy RRF cải thiện rõ ở các danh mục như Communication (+4,0 điểm so với CLIP) hay Entertainment (+2,7 điểm), nhưng không thắng ở mọi danh mục: ở Sports và Education, CLIP đơn lẻ nhỉnh hơn một chút. Một giải thích khả dĩ là văn bản giao diện ở các danh mục này thường là nội dung động (tên đội, tiêu đề bài học) ít liên quan đến mục đích của màn hình, nên khi RRF đặt trọng số ngang nhau, BM25 kéo theo nhiễu.
+
+\begin{table}[H]
+\centering
+\caption{Recall@10 theo một số danh mục ứng dụng.}
+\label{tab:bycat}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Danh mục} & \textbf{BM25} & \textbf{CLIP L-14} & \textbf{Hybrid RRF} \\
+\midrule
+Social    & 0,220 & 0,293 & \textbf{0,313} \\
+Shopping  & 0,226 & 0,360 & \textbf{0,361} \\
+Travel \& Local & 0,256 & 0,372 & \textbf{0,385} \\
+Entertainment   & 0,224 & 0,295 & \textbf{0,322} \\
+Communication   & 0,239 & 0,263 & \textbf{0,303} \\
+Sports    & 0,212 & \textbf{0,358} & 0,348 \\
+Education & 0,235 & \textbf{0,356} & 0,348 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\figOrTodo[0.9\linewidth]{recall_by_category.png}
+\caption{Recall@10 theo 10 danh mục ứng dụng có nhiều màn hình nhất.}
+\label{fig:bycat}
+\end{figure}
+
+\section{Ví dụ đúng/sai điển hình}
+
+ Bảng~\ref{tab:qual} và Hình~\ref{fig:qual} minh hoạ tính bổ sung của hai phương pháp. Màn hình \#144 (ứng dụng tính khoản vay của Zillow) có hai câu tóm tắt và mỗi phương pháp thắng ở một câu. Với câu \emph{``display of options in a market app''}, các từ \emph{market} và \emph{options} xuất hiện nguyên văn trên giao diện (``Market Trends'', ``More options''), nên BM25 xếp hạng 8 trong khi CLIP chỉ xếp hạng 38. Ngược lại, với câu \emph{``page displaying loan details''}, CLIP nhận ra bố cục dạng biểu mẫu thông số khoản vay và xếp hạng 9, còn BM25 chỉ đạt hạng 15. Trường hợp màn hình \#223 cho thấy rõ nhất điểm yếu của BM25: truy vấn \emph{``popup page with a question and list of different answers''} mô tả \emph{cấu trúc} (một câu hỏi kèm danh sách đáp án), không có từ nào trùng với nội dung giao diện (``Is Susan \ldots{} home? | in | at | on | under''), nên BM25 xếp hạng 263 còn CLIP xếp hạng 10. Ngược lại, khi truy vấn chứa đúng nhãn hiển thị trên màn hình (\emph{extras}, \#256), BM25 tìm đúng ở hạng 1.
+
+\begin{table}[H]
+\centering
+\caption{Ví dụ định tính: thứ hạng của màn hình đúng theo từng phương pháp.}
+\label{tab:qual}
+\small
+\begin{tabularx}{\linewidth}{@{}lXcc@{}}
+\toprule
+\textbf{Màn hình} & \textbf{Truy vấn (câu tóm tắt)} & \textbf{BM25} & \textbf{CLIP} \\
+\midrule
+\#144 & page displaying loan details & 15 & \textbf{9} \\
+\#144 & display of options in a market app & \textbf{8} & 38 \\
+\#223 & popup page with a question and list of different answers & 263 & \textbf{10} \\
+\#256 & screen showing options in extras & \textbf{1} & 17 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.3\linewidth}\centering
+  \figOrTodo[\linewidth]{qual_1.jpg}
+  \caption{\#144 -- Zillow Mortgage Calculator}
+\end{subfigure}\hspace{1.5cm}
+\begin{subfigure}{0.3\linewidth}\centering
+  \figOrTodo[\linewidth]{qual_2.jpg}
+  \caption{\#223 -- English Practice}
+\end{subfigure}
+\caption{Hai màn hình trong ví dụ định tính.}
+\label{fig:qual}
+\end{figure}
+
+Từ các ví dụ và kết quả trên, có thể nhận diện ba kiểu lỗi điển hình. (i) \emph{Truy vấn nói về mục đích, giao diện chứa nội dung}: câu tóm tắt như ``page displaying different categories'' không trùng từ nào với danh sách danh mục cụ thể trên màn hình, khiến BM25 thất bại. (ii) \emph{Truy vấn nhắc loại ứng dụng}: các cụm như ``in a learning app'' hay ``in a market app'' mô tả ngữ cảnh mà ảnh chụp không thể hiện trực tiếp; BM25 chỉ bắt được khi tên ứng dụng hoặc nhãn trên màn hình chứa đúng từ đó. (iii) \emph{Truy vấn chung chung}: các mô tả như ``screen showing options'' phù hợp với rất nhiều màn hình, nên đáp án duy nhất dễ bị đẩy xuống thứ hạng thấp dù các kết quả phía trên vẫn hợp lý. Kiểu lỗi thứ ba phản ánh giới hạn của giao thức đánh giá hơn là của phương pháp.
+
+\section{Độ ổn định và nguy cơ quá khớp}
+
+Hệ thống không huấn luyện tham số nào, nên không có nguy cơ quá khớp theo nghĩa thông thường. Hai lựa chọn duy nhất dựa trên dữ liệu là mô hình CLIP và trọng số $\alpha$, cả hai đều chọn trên tập val và chỉ báo cáo trên tập test. Khoảng tin cậy bootstrap của R@10 khá hẹp (độ rộng khoảng 0,02), và khoảng tin cậy của các hiệu ghép cặp không chứa 0, cho thấy thứ hạng giữa các phương pháp ổn định trước sự thay đổi của mẫu truy vấn. Tuy nhiên, val và test được lấy từ cùng một phân bố dữ liệu, nên mức ổn định này chưa nói lên khả năng khái quát sang giao diện của nền tảng hoặc thời kỳ khác.
+
+\section{Ý nghĩa ứng dụng}
+
+Các kết quả trên được hiện thực hoá thành một ứng dụng web cho phép tìm màn hình bằng văn bản hoặc bằng ảnh, xem điểm và thứ hạng của từng phương pháp, và hỏi đáp với trợ lý hội thoại dùng GPT-4o-mini~\cite{openai2024gpt4omini} có gọi công cụ. Trên bộ 20 kịch bản kiểm thử, trợ lý chọn đúng công cụ ở cả 26 lượt và trả lời bám sát dữ liệu truy hồi, với độ trễ p95 khoảng 6\,giây (chi tiết ở Phụ lục~\ref{chap:system}). Kết quả RQ2 có ý nghĩa thực tiễn trực tiếp: chế độ tìm kiếm mặc định của ứng dụng dùng kết hợp có trọng số thay vì RRF, vì cách này vừa tốt hơn trung bình vừa không bị kéo tụt trên màn hình ít chữ.
+
+\section{Giới hạn và khả năng khái quát}
+\label{sec:limits}
+
+\begin{itemize}
+  \item \textbf{Giao thức một đáp án}: mỗi truy vấn chỉ có đúng một màn hình đúng, nên các chỉ số là cận dưới của chất lượng thực tế.
+  \item \textbf{Khác biệt miền ảnh}: truy hồi từ ảnh ngữ nghĩa sang ảnh chụp gần như ngẫu nhiên (R@10 = 0,0037). Ảnh ngữ nghĩa là bản đồ màu theo loại thành phần, khác hẳn ảnh chụp thật, và CLIP chưa từng thấy loại ảnh này khi huấn luyện; bài toán này đòi hỏi mô hình được huấn luyện riêng cho hai miền, như Swire~\cite{huang2019swire}.
+  \item \textbf{Phạm vi dữ liệu}: chỉ có ứng dụng Android khoảng năm 2017 và truy vấn tiếng Anh; chưa kiểm chứng trên iOS, web hay giao diện hiện đại.
+  \item \textbf{Mô hình zero-shot}: CLIP chưa được tinh chỉnh trên ảnh giao diện; trọng số $\alpha$ cố định cho mọi truy vấn.
+  \item \textbf{Phân cụm}: silhouette thấp, ranh giới giữa các cụm mềm, một số chủ đề bị tách thành nhiều cụm.
+  \item \textbf{Trợ lý hội thoại}: mới được kiểm thử trên bộ kịch bản nhỏ tự xây dựng, chưa có nghiên cứu người dùng; phụ thuộc API bên ngoài.
+\end{itemize}

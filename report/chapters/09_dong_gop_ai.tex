@@ -1,0 +1,45 @@
+\chapter*{Phân công và đóng góp của các thành viên}
+\addcontentsline{toc}{chapter}{Phân công và đóng góp của các thành viên}
+
+\begin{table}[H]
+\centering
+\caption{Phân công và đóng góp của các thành viên.}
+\label{tab:contrib}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Vai trò} & \textbf{Đóng góp chính} \\
+\midrule
+Nguyễn Hải Long & Trưởng nhóm; truy hồi và đánh giá & Điều phối, kiến trúc và cấu hình; thiết lập môi trường; embedding CLIP, chỉ mục FAISS/HNSW; bộ máy tìm kiếm và kết hợp lai; bộ đánh giá, chọn $\alpha$, bootstrap, đo độ trễ; đóng gói và nghiệm thu. \\
+Phạm Đức Long & Dữ liệu và khai phá dữ liệu & Khảo sát bộ dữ liệu, bộ phân tích cây giao diện, xây dựng ảnh và SQLite; EDA và biểu đồ; chỉ mục BM25; phân cụm K-means, silhouette, t-SNE, đặt tên cụm; kiểm thử tích hợp. \\
+Đặng Đình Khánh & Ứng dụng, trợ lý và tài liệu & Khảo sát công cụ và tài liệu liên quan; thiết kế giao diện; ứng dụng Gradio; trợ lý LLM (công cụ, lời nhắc, trạng thái phiên); đánh giá trợ lý; báo cáo, slide và video demo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cả nhóm cùng tham gia phân tích bài toán, thống nhất thiết kế thực nghiệm, rà soát kết quả và chuẩn bị buổi trình bày; mỗi thành viên nắm được toàn bộ nội dung nghiên cứu và kết quả.
+
+\chapter*{Khai báo sử dụng công cụ AI tạo sinh}
+\addcontentsline{toc}{chapter}{Khai báo sử dụng công cụ AI tạo sinh}
+
+Theo yêu cầu liêm chính học thuật của học phần, nhóm khai báo việc sử dụng công cụ AI tạo sinh như sau.
+
+\begin{table}[H]
+\centering
+\caption{Công cụ AI tạo sinh, phạm vi sử dụng và phần việc nhóm tự thực hiện/kiểm chứng.}
+\label{tab:ai}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+\toprule
+\textbf{Công cụ} & \textbf{Phạm vi sử dụng} \\
+\midrule
+Claude (Anthropic)~\cite{anthropic_claude} & Gợi ý phương án đề tài và thiết kế thực nghiệm; soạn thảo đặc tả công việc cho từng giai đoạn; soạn bản nháp báo cáo LaTeX và slide. \\
+OpenAI Codex~\cite{openai_codex} & Viết mã nguồn (tiền xử lý, chỉ mục, tìm kiếm, đánh giá, ứng dụng, kiểm thử) theo đặc tả do nhóm duyệt. \\
+Claude Code (Anthropic)~\cite{anthropic_claude} & Chạy kiểm thử, kiểm tra độc lập kết quả của từng giai đoạn trước khi lưu phiên bản. \\
+\midrule
+\textbf{Nhóm tự thực hiện và kiểm chứng} & Chọn đề tài và quyết định các lựa chọn thiết kế; duyệt đặc tả và tiêu chí nghiệm thu từng giai đoạn; chạy lại quy trình và đối chiếu mọi số liệu trong báo cáo với tệp kết quả gốc; rà soát, chỉnh sửa nội dung cuối cùng; trình bày và trả lời câu hỏi. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mô hình GPT-4o-mini~\cite{openai2024gpt4omini} là một \emph{thành phần của hệ thống} (trợ lý hội thoại), không phải công cụ hỗ trợ viết. Mọi kết quả thực nghiệm trong báo cáo do nhóm tự chạy trên dữ liệu công khai; không có kết quả nào được lấy từ tài liệu khác và trình bày như kết quả tự thực nghiệm. Thư viện, mô hình tiền huấn luyện và bộ dữ liệu đã dùng được trích dẫn ở Bảng~\ref{tab:env} và mục Tài liệu tham khảo.

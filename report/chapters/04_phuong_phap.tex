@@ -1,9 +1,10 @@
-\chapter{Tổ chức dữ liệu và phương pháp truy hồi}
+\chapter{Phương pháp}
+\label{chap:method}
 \label{chap:storage}
 
-\section{Kiến trúc lưu trữ tổng thể}
+\section{Tổng quan quy trình}
 
-Hệ thống sử dụng ba kho lưu trữ chuyên biệt, mỗi kho tối ưu cho một kiểu truy cập (Hình~\ref{fig:storage}):
+Quy trình được tổ chức theo chuỗi \emph{Dữ liệu $\rightarrow$ Biểu diễn $\rightarrow$ Truy hồi/Khai phá $\rightarrow$ Đánh giá $\rightarrow$ Tri thức}. Sau tiền xử lý (Chương~\ref{chap:data}), mỗi màn hình được biểu diễn bằng hai cách độc lập: một biểu diễn từ vựng của văn bản giao diện và một embedding ảnh. Hai biểu diễn được đánh chỉ mục để truy hồi, kết hợp, rồi đánh giá trên cùng giao thức; embedding ảnh còn được dùng cho phân cụm. Về lưu trữ, hệ thống dùng ba kho chuyên biệt, mỗi kho tối ưu cho một kiểu truy cập (Hình~\ref{fig:storage}; lược đồ chi tiết ở Phụ lục~\ref{chap:sysdesign}):
 \begin{itemize}
   \item \textbf{SQLite} lưu siêu dữ liệu có cấu trúc và phục vụ truy vấn theo khoá, lọc theo danh mục hoặc ứng dụng;
   \item \textbf{FAISS}~\cite{johnson2019faiss} lưu embedding ảnh và phục vụ tìm kiếm láng giềng gần nhất;
@@ -40,34 +41,9 @@ Ba kho được liên kết qua khoá chung \code{screen\_id}. Chỉ mục FAISS
 \label{fig:storage}
 \end{figure}
 
-\section{Lược đồ cơ sở dữ liệu quan hệ}
+\section{Biểu diễn dữ liệu}
 
-Toàn bộ siêu dữ liệu được tổ chức trong một bảng phẳng \code{screens} (Bảng~\ref{tab:schema}). Thiết kế phi chuẩn hoá này phù hợp vì dữ liệu chủ yếu được đọc, một màn hình được lấy ra cùng toàn bộ thuộc tính trong một truy vấn, và quy mô dữ liệu nhỏ. Bảng có chỉ mục phụ trên các cột \code{split} và \code{app\_package} để tăng tốc thao tác lọc.
-
-\begin{table}[H]
-\centering
-\caption{Lược đồ bảng \code{screens}.}
-\label{tab:schema}
-\small
-\begin{tabularx}{\linewidth}{@{}>{\ttfamily}l l X@{}}
-\toprule
-\textbf{\normalfont Cột} & \textbf{Kiểu} & \textbf{Ý nghĩa} \\
-\midrule
-\underline{screen\_id} & INTEGER & Khoá chính, định danh màn hình RICO. \\
-split & TEXT & Tập dữ liệu: train / val / test. \\
-app\_package, play\_store\_name & TEXT & Gói và tên ứng dụng. \\
-category & TEXT & Danh mục ứng dụng trên Google Play. \\
-captions\_json, caption\_main & TEXT & 5 câu tóm tắt (JSON) và câu tóm tắt đại diện. \\
-ui\_text & TEXT & Văn bản giao diện (Thuật toán~\ref{alg:vh}). \\
-components\_json, n\_components & TEXT, INT & Thống kê thành phần theo loại và tổng số. \\
-image\_path, semantic\_image\_path & TEXT & Đường dẫn ảnh chụp và ảnh ngữ nghĩa. \\
-width, height & INTEGER & Kích thước ảnh đã lưu (sau khi thu nhỏ, cạnh dài 1024 điểm ảnh). \\
-cluster\_id & INTEGER & Cụm K-means (Mục~\ref{sec:clustering}). \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\section{Truy hồi từ vựng với BM25}
+\subsection{Biểu diễn từ vựng}
 
 Văn bản chỉ mục của mỗi màn hình gồm \code{ui\_text} nối với tên ứng dụng. Văn bản được chuẩn hoá thành chữ thường, tách từ theo biểu thức chính quy \code{[a-z0-9]+}, rồi loại từ dừng và từ một ký tự. Điểm BM25~\cite{robertson2009bm25} giữa truy vấn $q$ và màn hình $d$ được tính theo công thức:
 \begin{equation}
@@ -76,7 +52,7 @@ Văn bản chỉ mục của mỗi màn hình gồm \code{ui\_text} nối với 
 \end{equation}
 với $f(t,d)$ là tần suất từ $t$ trong $d$, $|d|$ là độ dài văn bản, $\mathrm{avgdl}$ là độ dài trung bình, và $k_1 = 1{,}5$, $b = 0{,}75$.
 
-\section{Truy hồi ngữ nghĩa thị giác với CLIP}
+\subsection{Biểu diễn thị giác--ngôn ngữ}
 
 CLIP~\cite{radford2021clip} gồm bộ mã hoá ảnh $f_I$ và bộ mã hoá văn bản $f_T$ được huấn luyện tương phản để ánh xạ vào cùng một không gian $\mathbb{R}^{D}$. Sau khi chuẩn hoá L2, điểm liên quan là độ tương đồng cosin:
 \begin{equation}
@@ -88,11 +64,11 @@ Với truy vấn ảnh, $f_T(q)$ được thay bằng $f_I(q^{\text{img}})$.
 
 \paragraph{Mô hình.} Hai mô hình OpenCLIP huấn luyện trên LAION-2B~\cite{cherti2023openclip,schuhmann2022laion} được đánh giá: ViT-B/32 ($D = 512$) và ViT-L/14 ($D = 768$). Dựa trên kết quả trên tập val, hệ thống sử dụng ViT-L/14 cho cả truy vấn văn bản và truy vấn ảnh.
 
-\section{Chỉ mục vector}
+\section{Baseline}
 
-Với quy mô 22.417 vector, chỉ mục chính xác \code{IndexFlatIP} của FAISS (tích vô hướng, tương đương cosin khi vector đã chuẩn hoá) cho thời gian tìm kiếm chỉ vài mili-giây. Để đáp ứng yêu cầu mở rộng (NFR04), hệ thống so sánh thêm chỉ mục xấp xỉ HNSW~\cite{malkov2018hnsw} (tham số $M = 32$, efSearch $= 128$) theo ba tiêu chí: độ phủ so với chỉ mục chính xác, thời gian truy vấn và dung lượng bộ nhớ. Kết quả được trình bày ở Bảng~\ref{tab:cost}.
+Baseline chính là \textbf{BM25} trên văn bản giao diện. Đây là phương pháp tham chiếu đơn giản, không cần GPU, phổ biến trong truy hồi văn bản, và dùng đúng nguồn thông tin mà một công cụ tìm kiếm theo từ khoá thông thường có. Để tách riêng đóng góp của tín hiệu thị giác, các mô hình \textbf{CLIP đơn lẻ} (ViT-B/32 và ViT-L/14, đệm vuông) được xem là baseline thứ hai. Mọi phương pháp đối sánh đều được so với hai baseline này trên cùng kho tìm kiếm và cùng tập truy vấn.
 
-\section{Kết hợp lai}
+\section{Phương pháp đối sánh: kết hợp lai}
 
 \paragraph{Reciprocal Rank Fusion.} Mỗi phương pháp $m \in \{\text{BM25}, \text{CLIP}\}$ trả về top-100 kết quả; điểm kết hợp~\cite{cormack2009rrf} là:
 \begin{equation}
@@ -107,3 +83,13 @@ với $r_m(d)$ là thứ hạng của $d$ theo phương pháp $m$ (bằng $\inft
   \label{eq:weighted}
 \end{equation}
 trong đó $\alpha$ được chọn trên tập val bằng tìm kiếm lưới với bước 0,1. Giá trị tối ưu tìm được là $\alpha = 0{,}6$, và đây cũng là chế độ ``Hybrid'' mặc định của hệ thống.
+
+\paragraph{Giả định và điểm khác so với baseline.} Phương pháp lai giả định rằng hai tín hiệu mang thông tin \emph{bổ sung}: BM25 mạnh khi truy vấn chứa từ xuất hiện nguyên văn trên giao diện, còn CLIP mạnh khi truy vấn mô tả bố cục hoặc mục đích màn hình. Khác với baseline, phương pháp lai không cần màn hình có chữ, và cũng không bỏ qua chữ như CLIP đơn lẻ. Tham số chính là độ sâu ứng viên (top-100 mỗi phương pháp), hằng số $k = 60$ của RRF và trọng số $\alpha$ của kết hợp có trọng số.
+
+\section{Chỉ mục vector}
+
+Với quy mô 22.417 vector, chỉ mục chính xác \code{IndexFlatIP} của FAISS (tích vô hướng, tương đương cosin khi vector đã chuẩn hoá) cho thời gian tìm kiếm chỉ vài mili-giây. Để đáp ứng yêu cầu mở rộng (NFR04), hệ thống so sánh thêm chỉ mục xấp xỉ HNSW~\cite{malkov2018hnsw} (tham số $M = 32$, efSearch $= 128$) theo ba tiêu chí: độ phủ so với chỉ mục chính xác, thời gian truy vấn và dung lượng bộ nhớ. Kết quả được trình bày ở Bảng~\ref{tab:cost}.
+
+\section{Phân cụm kho giao diện}
+
+Để khám phá cấu trúc của kho (RQ3), thuật toán K-means~\cite{lloyd1982kmeans} được áp dụng trên embedding ảnh CLIP ViT-B/32 (đệm vuông) của toàn bộ 22.417 màn hình. Số cụm $K$ được chọn trong $\{6, 8, 10, 12, 15, 20\}$ theo hệ số silhouette~\cite{rousseeuw1987silhouette}. Mỗi cụm được diễn giải bằng 10 từ có trọng số TF-IDF cao nhất trong câu tóm tắt của các màn hình thuộc cụm, 3 loại thành phần và 3 danh mục ứng dụng phổ biến nhất. Không gian embedding được trực quan hoá bằng t-SNE~\cite{vandermaaten2008tsne}. Lưu ý rằng câu tóm tắt chỉ được dùng để \emph{đặt tên} cụm sau khi phân cụm, không tham gia vào quá trình phân cụm.

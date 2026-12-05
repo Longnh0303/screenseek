@@ -1,0 +1,158 @@
+\chapter{Kết quả}
+\label{chap:exp}
+
+\section{Kết quả truy hồi Văn bản $\rightarrow$ Ảnh}
+
+Bảng~\ref{tab:t2i} và Hình~\ref{fig:recallk} trình bày kết quả chính.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả truy hồi Văn bản $\rightarrow$ Ảnh trên tập test (4.310 màn hình, 21.550 truy vấn). In đậm: tốt nhất.}
+\label{tab:t2i}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{R@1} & \textbf{R@5} & \textbf{R@10} & \textbf{MRR} & \textbf{MedR}$\downarrow$ \\
+\midrule
+BM25                    & 0,100 & 0,202 & 0,248 & 0,152 & 118 \\
+CLIP B-32 (crop)        & 0,065 & 0,144 & 0,196 & 0,110 & 144 \\
+CLIP B-32 (pad)         & 0,071 & 0,159 & 0,211 & 0,120 & 124 \\
+CLIP L-14 (pad)         & 0,126 & 0,264 & 0,339 & 0,198 & 37 \\
+\midrule
+Hybrid RRF (BM25 + L-14)          & 0,150 & 0,289 & 0,358 & 0,222 & 31 \\
+Hybrid Weighted ($\alpha = 0{,}6$) & \textbf{0,164} & \textbf{0,312} & \textbf{0,385} & \textbf{0,238} & \textbf{29} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\figOrTodo[0.85\linewidth]{recall_at_k.png}
+\caption{Recall@$K$ của các phương pháp trên tập test.}
+\label{fig:recallk}
+\end{figure}
+
+Kết quả cho thấy ba điểm chính. Thứ nhất, với ViT-B/32, CLIP \emph{thua} baseline BM25 trên mọi chỉ số (R@10: 0,211 so với 0,248), nhưng với ViT-L/14, CLIP vượt BM25 rõ rệt: R@10 tăng từ 0,248 lên 0,339 và MedR giảm từ 118 xuống 37. Thứ hai, đệm vuông tốt hơn cắt giữa ở mọi chỉ số (R@10: 0,211 so với 0,196; MedR: 124 so với 144). Thứ ba, cả hai chiến lược lai đều tốt hơn mọi phương pháp đơn lẻ; kết hợp có trọng số ($\alpha = 0{,}6$) đạt kết quả tốt nhất với R@10 = 0,385 và MRR = 0,238, tăng 4,6 điểm R@10 và khoảng 20\% MRR so với CLIP L-14, trong khi RRF chỉ tăng 1,9 điểm R@10.
+
+\section{Độ tin cậy thống kê}
+
+Kết quả bootstrap ở Bảng~\ref{tab:bootstrap} cho thấy khoảng tin cậy 95\% của hiệu ghép cặp giữa kết hợp có trọng số và từng phương pháp đơn lẻ đều không chứa 0. Cải thiện của phương pháp lai vì vậy có ý nghĩa thống kê.
+
+\begin{table}[H]
+\centering
+\caption{Khoảng tin cậy bootstrap 95\% (1.000 lần, lấy mẫu theo màn hình).}
+\label{tab:bootstrap}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Phương pháp / hiệu} & \textbf{R@10 [CI 95\%]} & \textbf{MRR [CI 95\%]} \\
+\midrule
+BM25               & 0,248 [0,240; 0,256] & 0,152 [0,146; 0,158] \\
+CLIP L-14 (pad)    & 0,339 [0,330; 0,350] & 0,198 [0,192; 0,205] \\
+Hybrid RRF         & 0,358 [0,349; 0,368] & 0,222 [0,215; 0,229] \\
+Hybrid Weighted    & 0,385 [0,375; 0,395] & 0,238 [0,231; 0,246] \\
+\midrule
+$\Delta$ Weighted $-$ CLIP L-14 & +0,046 [0,041; 0,050] & +0,040 [0,036; 0,043] \\
+$\Delta$ Weighted $-$ BM25      & +0,137 [0,129; 0,145] & +0,086 [0,081; 0,092] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Kết quả truy hồi Ảnh $\rightarrow$ Ảnh}
+
+Truy hồi từ ảnh ngữ nghĩa sang ảnh chụp chỉ đạt R@10 = 0,0037 (R@1 = 0,0005; MRR = 0,0033; MedR = 1.856), xấp xỉ mức ngẫu nhiên (0,0023). Đây là một \textbf{kết quả âm tính}, được phân tích ở Mục~\ref{sec:limits}. Với ảnh đầu vào cùng miền, ở giao thức \emph{cùng ứng dụng} (Bảng~\ref{tab:sameapp}), CLIP L-14 đạt P@10 = 0,193 và mAP@10 = 0,299, cao hơn mức ngẫu nhiên khoảng 130 lần theo P@10. Như vậy, embedding ảnh nắm bắt được phong cách thị giác đặc trưng của từng ứng dụng (màu sắc, bộ biểu tượng, bố cục), phù hợp cho tình huống ``tìm các màn hình khác có phong cách giống màn hình này''. Mô hình lớn hơn tiếp tục cho kết quả tốt hơn rõ rệt, nhất quán với kết quả Văn bản $\rightarrow$ Ảnh.
+
+\begin{table}[H]
+\centering
+\caption{Truy hồi Ảnh $\rightarrow$ Ảnh cùng ứng dụng: truy vấn là ảnh chụp, kết quả đúng là các màn hình khác của cùng ứng dụng.}
+\label{tab:sameapp}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{P@5} & \textbf{P@10} & \textbf{mAP@10} \\
+\midrule
+Ngẫu nhiên (giải tích) & 0,0015 & 0,0015 & 0,0007 \\
+CLIP B-32 (pad)  & 0,187 & 0,118 & 0,177 \\
+CLIP L-14 (pad)  & \textbf{0,294} & \textbf{0,193} & \textbf{0,299} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Phân cụm kho giao diện}
+\label{sec:clustering}
+
+Hình~\ref{fig:cluster} trình bày hệ số silhouette theo $K$ và trực quan hoá t-SNE của không gian embedding.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.42\linewidth}\centering
+  \figOrTodo[\linewidth]{silhouette_vs_k.png}
+  \caption{Hệ số silhouette theo $K$}
+\end{subfigure}\hfill
+\begin{subfigure}{0.56\linewidth}\centering
+  \figOrTodo[\linewidth]{tsne_clusters.png}
+  \caption{Trực quan hoá t-SNE (5.000 màn hình)}
+\end{subfigure}
+\caption{Chọn số cụm và trực quan hoá không gian embedding.}
+\label{fig:cluster}
+\end{figure}
+
+Hệ số silhouette đạt cực đại tại $K = 10$ (0,0124), nhưng giá trị tuyệt đối rất thấp ở mọi $K$. Điều này phản ánh hai đặc điểm của dữ liệu. Thứ nhất, trong không gian embedding nhiều chiều, khoảng cách giữa các điểm có xu hướng đồng đều. Thứ hai, các nhóm chức năng giao diện vốn giao thoa nhau: một màn hình có thể vừa là danh sách vừa là trang cài đặt. Phân cụm vì vậy nên được hiểu là \emph{phân vùng mềm} hỗ trợ khám phá dữ liệu, hơn là các nhóm tách biệt rõ ràng.
+
+\begin{table}[H]
+\centering
+\caption{Các cụm màn hình phát hiện được ($K = 10$). Tên cụm được đặt dựa trên từ khoá TF-IDF nổi bật của câu tóm tắt trong cụm.}
+\label{tab:clusters}
+\small
+\begin{tabular}{@{}clr@{}}
+\toprule
+\textbf{Cụm} & \textbf{Tên cụm} & \textbf{Số màn hình} \\
+\midrule
+0 & Cài đặt và danh sách                & 3.096 \\
+1 & Chào mừng / giới thiệu ứng dụng     & 1.810 \\
+2 & Menu và tuỳ chọn                    & 3.418 \\
+3 & Hình ảnh và thư viện                & 2.437 \\
+4 & Đăng nhập và mạng xã hội            & 3.741 \\
+5 & Tìm kiếm và màn hình trống          & 2.691 \\
+6 & Tin tức và thể thao                 & 1.514 \\
+7 & Bản đồ và thời tiết                 & 551 \\
+8 & Hộp thoại thông tin                 & 1.778 \\
+9 & Mua sắm và ẩm thực                  & 1.381 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\paragraph{Diễn giải cụm.} Dù silhouette thấp, các cụm vẫn có ý nghĩa chức năng rõ ràng khi kiểm tra trực quan các màn hình đại diện (Hình~\ref{fig:montage}, Phụ lục~\ref{chap:extra}): bản đồ, hộp thoại, mua sắm và đăng nhập tạo thành các nhóm nhận diện được. Đáng chú ý, các cụm này hình thành chỉ từ embedding \emph{ảnh}, không dùng câu tóm tắt hay văn bản giao diện. CLIP như vậy đã mã hoá được cấu trúc chức năng của màn hình. Hạn chế là một số chủ đề bị tách thành nhiều cụm; ví dụ màn hình liên quan đến đăng nhập xuất hiện ở cả cụm 1 và cụm 4.
+
+\section{Chi phí tính toán}
+\label{sec:cost}
+
+\begin{table}[H]
+\centering
+\caption{Chi phí sinh embedding cho 22.417 ảnh (fp16, RTX 3060) và hiệu năng chỉ mục vector.}
+\label{tab:cost}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Hạng mục} & \textbf{Giá trị} \\
+\midrule
+Sinh embedding CLIP B-32 (pad / crop) & 80,7 s / 53,8 s \\
+Sinh embedding CLIP L-14 (pad)        & 267,4 s \\
+Dung lượng embedding (B-32 / L-14)    & 45,9\,MB / 68,9\,MB \\
+\midrule
+Flat: độ phủ@10 / thời gian / dung lượng & 1,000 / 0,18\,ms / 8,8\,MB \\
+HNSW ($M = 32$, efSearch $= 128$): độ phủ@10 / thời gian / dung lượng & 0,9998 / 0,10\,ms / 10,0\,MB \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Độ trễ tìm kiếm đầu--cuối trên 22.417 màn hình, p50 / p95 (50 truy vấn):}} \\
+\quad Văn bản -- Hybrid (weighted)  & 12,8 / 19,4\,ms \\
+\quad Văn bản -- RRF                & 12,5 / 19,2\,ms \\
+\quad Văn bản -- BM25               & 0,8 / 1,5\,ms \\
+\quad Văn bản -- CLIP               & 11,2 / 18,9\,ms \\
+\quad Ảnh -- CLIP                   & 36,3 / 38,7\,ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ở quy mô hiện tại, chỉ mục chính xác Flat đã đủ nhanh (0,18\,ms/truy vấn). HNSW nhanh hơn khoảng 1,8 lần với độ phủ gần như tuyệt đối (0,9998), nhưng tốn thêm bộ nhớ cho đồ thị liên kết. HNSW vì vậy là phương án phù hợp khi kho dữ liệu mở rộng lên hàng triệu màn hình. Toàn bộ bước sinh embedding cho mô hình chính mất chưa đến 5 phút trên một GPU phổ thông. Độ trễ đầu--cuối của truy vấn văn bản ở chế độ mặc định chỉ khoảng 19\,ms ở bách phân vị 95. Phần lớn thời gian này dành cho việc mã hoá truy vấn bằng CLIP; bản thân BM25 và FAISS chỉ chiếm khoảng 1\,ms. Độ trễ này thấp hơn ngưỡng 1\,giây đặt ra cho hệ thống (yêu cầu NFR01, Phụ lục~\ref{chap:sysdesign}) hơn 50 lần.

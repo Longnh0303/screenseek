@@ -313,11 +313,27 @@ và eval có sinh hình vào `report/figures/`; chỉ chạy khi muốn tái t�
 
 ## Đóng góp thành viên
 
-<!-- planner sẽ cung cấp -->
+| Thành viên | Vai trò | Đóng góp chính |
+|---|---|---|
+| Nguyễn Hải Long | Trưởng nhóm; truy hồi và đánh giá | Điều phối, kiến trúc và cấu hình; thiết lập môi trường; embedding CLIP, chỉ mục FAISS/HNSW; bộ máy tìm kiếm và kết hợp lai; bộ đánh giá, chọn α, bootstrap, đo độ trễ; đóng gói và nghiệm thu. |
+| Phạm Đức Long | Dữ liệu và khai phá dữ liệu | Khảo sát bộ dữ liệu, bộ phân tích cây giao diện, xây dựng ảnh và SQLite; EDA và biểu đồ; chỉ mục BM25; phân cụm K-means, silhouette, t-SNE, đặt tên cụm; kiểm thử tích hợp. |
+| Đặng Đình Khánh | Ứng dụng, trợ lý và tài liệu | Khảo sát công cụ và tài liệu liên quan; thiết kế giao diện; ứng dụng Gradio; trợ lý LLM (công cụ, lời nhắc, trạng thái phiên); đánh giá trợ lý; báo cáo, slide và video demo. |
+
+Cả nhóm cùng tham gia phân tích bài toán, thống nhất thiết kế thực nghiệm, rà soát
+kết quả và chuẩn bị buổi trình bày. Nội dung đồng bộ với
+`report/chapters/09_dong_gop_ai.tex`.
 
 ## Khai báo sử dụng AI
 
-<!-- planner sẽ cung cấp -->
+| Công cụ | Phạm vi sử dụng |
+|---|---|
+| Claude (Anthropic) | Gợi ý phương án đề tài và thiết kế thực nghiệm; soạn thảo đặc tả công việc cho từng giai đoạn; soạn bản nháp báo cáo LaTeX và slide. |
+| OpenAI Codex | Viết mã nguồn (tiền xử lý, chỉ mục, tìm kiếm, đánh giá, ứng dụng, kiểm thử) theo đặc tả do nhóm duyệt. |
+| Claude Code (Anthropic) | Chạy kiểm thử, kiểm tra độc lập kết quả của từng giai đoạn trước khi lưu phiên bản. |
+| **Nhóm tự thực hiện và kiểm chứng** | Chọn đề tài và quyết định các lựa chọn thiết kế; duyệt đặc tả và tiêu chí nghiệm thu từng giai đoạn; chạy lại quy trình và đối chiếu mọi số liệu trong báo cáo với tệp kết quả gốc; rà soát, chỉnh sửa nội dung cuối cùng; trình bày và trả lời câu hỏi. |
+
+Mô hình GPT-4o-mini là một thành phần của hệ thống (trợ lý hội thoại), không phải
+công cụ hỗ trợ viết. Nội dung đồng bộ với `report/chapters/09_dong_gop_ai.tex`.
 
 ## Quy ước ngôn ngữ
 

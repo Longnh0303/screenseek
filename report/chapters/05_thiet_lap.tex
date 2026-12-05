@@ -1,0 +1,87 @@
+\chapter{Thiết lập thực nghiệm}
+\label{chap:setup}
+
+\section{Môi trường, thư viện và cấu hình}
+
+Thực nghiệm chạy trên máy tính Windows 11 với GPU NVIDIA RTX 3060 12\,GB và RAM 32\,GB. Hạt giống ngẫu nhiên được cố định bằng 42 cho mọi bước có tính ngẫu nhiên (K-means, t-SNE, bootstrap). Phiên bản dữ liệu được ghim tại revision \code{fcd10c2}; mọi tham số nằm trong một tệp cấu hình duy nhất. Bảng~\ref{tab:env} liệt kê thư viện và mô hình chính; Bảng~\ref{tab:hparams} liệt kê siêu tham số.
+
+\begin{table}[H]
+\centering
+\caption{Thư viện, mô hình tiền huấn luyện và phiên bản sử dụng.}
+\label{tab:env}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Phiên bản / ghi chú} \\
+\midrule
+Python, PyTorch~\cite{paszke2019pytorch} & Python 3.11; torch 2.14.1 (CUDA 12.6), suy luận fp16 \\
+OpenCLIP~\cite{ilharco2021openclip} & open-clip-torch 3.3.0; ViT-B-32 \code{laion2b\_s34b\_b79k}, ViT-L-14 \code{laion2b\_s32b\_b82k} \\
+FAISS~\cite{johnson2019faiss} & faiss-cpu 1.15.1 (IndexFlatIP, IndexHNSWFlat) \\
+rank-bm25~\cite{rankbm25} & 0.2.2 (BM25Okapi) \\
+scikit-learn~\cite{pedregosa2011sklearn} & 1.9.1 (K-means, silhouette, t-SNE, TF-IDF) \\
+OpenAI API & openai 3.46.0; GPT-4o-mini~\cite{openai2024gpt4omini} cho trợ lý hội thoại (Phụ lục~\ref{chap:system}) \\
+Gradio~\cite{abid2019gradio} & 6.31.0, giao diện web \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Siêu tham số và cấu hình chính.}
+\label{tab:hparams}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Giá trị} \\
+\midrule
+BM25 & $k_1 = 1{,}5$; $b = 0{,}75$; tách từ \code{[a-z0-9]+}, bỏ từ dừng và từ 1 ký tự \\
+CLIP & Đệm vuông nền trắng (chính), cắt giữa (ablation); vector chuẩn hoá L2 \\
+Kết hợp & Top-100 mỗi phương pháp; RRF $k = 60$; $\alpha \in \{0; 0{,}1; \dots; 1\}$, chọn trên val \\
+Chỉ mục & Flat (chính); HNSW $M = 32$, efSearch $= 128$ (so sánh) \\
+Phân cụm & K-means, \code{n\_init} $= 10$; $K \in \{6, 8, 10, 12, 15, 20\}$; silhouette và t-SNE trên mẫu 5.000 \\
+Bootstrap & 1.000 lần, lấy mẫu theo màn hình \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chia dữ liệu và chọn siêu tham số}
+
+Do hệ thống không huấn luyện mô hình, ba tập dữ liệu được sử dụng như sau:
+\begin{itemize}
+  \item \textbf{Tập test} (4.310 màn hình): làm kho tìm kiếm (\emph{gallery}) trong đánh giá định lượng. Mỗi câu tóm tắt là một truy vấn, tổng cộng 21.550 truy vấn.
+  \item \textbf{Tập val} (2.364 màn hình): dùng để chọn siêu tham số (trọng số kết hợp $\alpha$), tránh tối ưu trực tiếp trên tập test.
+  \item \textbf{Toàn bộ 22.417 màn hình}: dùng cho hệ thống demo và cho phân tích phân cụm.
+\end{itemize}
+Mô hình CLIP dùng cho phương pháp lai (ViT-L/14) và trọng số $\alpha$ đều được chọn trên tập val; tập test chỉ được dùng một lần để báo cáo kết quả cuối cùng. Vì không có bước huấn luyện, tập train không tham gia vào đánh giá truy hồi.
+
+\section{Chống rò rỉ dữ liệu và bảo đảm so sánh công bằng}
+
+Một điểm quan trọng để đánh giá khách quan là \textbf{tránh rò rỉ dữ liệu}: câu tóm tắt \emph{không} được đưa vào chỉ mục BM25, vì chúng chính là truy vấn đánh giá. Nếu đưa vào, BM25 sẽ đạt độ chính xác gần như tuyệt đối một cách giả tạo. Chỉ mục BM25 chỉ chứa văn bản giao diện và tên ứng dụng, tức là những thông tin luôn có sẵn đối với một màn hình mới chưa được gán nhãn.
+Để so sánh công bằng, mọi phương pháp dùng chung: (i) kho tìm kiếm 4.310 màn hình test và cùng 21.550 truy vấn; (ii) cùng bước tiền xử lý văn bản và ảnh; (iii) cùng độ sâu ứng viên top-100 khi kết hợp; (iv) cùng bộ mã đánh giá. Không phương pháp nào được huấn luyện thêm, nên ngân sách tính toán giữa các phương pháp chỉ khác nhau ở bước sinh embedding (Mục~\ref{sec:cost}).
+
+\section{Phương pháp so sánh và giao thức đánh giá}
+
+Các cấu hình được so sánh gồm:
+\begin{itemize}
+  \item \textbf{BM25}: tìm kiếm từ vựng trên văn bản giao diện và tên ứng dụng;
+  \item \textbf{CLIP B-32 (pad)} và \textbf{CLIP B-32 (crop)}: OpenCLIP ViT-B/32, đệm vuông hoặc cắt giữa;
+  \item \textbf{CLIP L-14 (pad)}: OpenCLIP ViT-L/14, đệm vuông;
+  \item \textbf{Hybrid RRF}: BM25 kết hợp CLIP tốt nhất theo công thức~\eqref{eq:rrf};
+  \item \textbf{Hybrid Weighted}: kết hợp tuyến tính theo công thức~\eqref{eq:weighted}, với mô hình CLIP và $\alpha$ được chọn trên tập val.
+\end{itemize}
+
+\paragraph{Giao thức Văn bản $\rightarrow$ Ảnh.} Kho tìm kiếm gồm 4.310 màn hình tập test. Mỗi câu trong 5 câu tóm tắt của một màn hình là một truy vấn, tổng cộng $|Q| = 21.550$ truy vấn. Đáp án đúng duy nhất của một truy vấn là màn hình chứa câu tóm tắt đó.
+
+\paragraph{Giao thức Ảnh $\rightarrow$ Ảnh.} Hai giao thức được dùng. (1) \emph{Ảnh ngữ nghĩa $\rightarrow$ ảnh chụp}: truy vấn là ảnh ngữ nghĩa (bản đồ màu theo loại thành phần) của màn hình test, đáp án là ảnh chụp gốc tương ứng; giao thức này mô phỏng việc tải lên một bản khung (wireframe). (2) \emph{Cùng ứng dụng}: truy vấn là một ảnh chụp test thuộc ứng dụng có ít nhất 2 màn hình trong tập test, kho tìm kiếm là các ảnh chụp test còn lại, kết quả đúng là màn hình cùng ứng dụng.
+
+\section{Chỉ số đánh giá}
+
+ Gọi $\mathrm{rank}_q$ là thứ hạng của đáp án đúng cho truy vấn $q$:
+\begin{align}
+  \mathrm{Recall@}K &= \frac{1}{|Q|} \sum_{q \in Q} \mathbb{1}\left[\mathrm{rank}_q \le K\right], \\
+  \mathrm{MRR} &= \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\mathrm{rank}_q}, \\
+  \mathrm{MedR} &= \operatorname{median}_{q \in Q} \; \mathrm{rank}_q .
+\end{align}
+Recall@$K$ và MRR càng cao càng tốt; MedR càng thấp càng tốt. Với kho 4.310 màn hình, một bộ xếp hạng ngẫu nhiên chỉ đạt Recall@10 $\approx 0{,}0023$.
+
+Với giao thức cùng ứng dụng, nơi một truy vấn có nhiều kết quả đúng, báo cáo dùng Precision@$K$ (tỉ lệ kết quả đúng trong top-$K$) và mAP@10 (trung bình độ chính xác trung bình trên top-10). Phân cụm được đánh giá bằng hệ số silhouette và diễn giải định tính. Để đánh giá độ ổn định của các khác biệt, khoảng tin cậy 95\% được ước lượng bằng bootstrap~\cite{efron1993bootstrap} theo màn hình: lấy mẫu có hoàn lại 4.310 màn hình test kèm 5 truy vấn của mỗi màn hình, nhằm tính đến tương quan giữa các truy vấn cùng màn hình.

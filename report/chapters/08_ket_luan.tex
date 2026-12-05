@@ -1,0 +1,13 @@
+\chapter{Kết luận}
+\label{chap:conclusion}
+
+Đề tài đã xây dựng \sys{}, một quy trình truy hồi màn hình giao diện di động bằng văn bản và bằng ảnh, đánh giá có kiểm soát trên 21.550 truy vấn của tập RICO-Screen2Words. Các phát hiện chính:
+\begin{description}[leftmargin=1.2cm,style=nextline]
+  \item[RQ1] CLIP chưa tinh chỉnh dùng được cho ảnh giao diện nhưng phụ thuộc mạnh vào kích thước mô hình: ViT-B/32 thua baseline BM25, còn ViT-L/14 vượt BM25 9,1 điểm Recall@10. Đệm vuông tốt hơn cắt giữa đối với ảnh màn hình dọc.
+  \item[RQ2] Kết hợp lai tốt hơn mọi phương pháp đơn lẻ với khác biệt có ý nghĩa thống kê. Kết hợp có trọng số ($\alpha = 0{,}6$) tốt hơn RRF (Recall@10 0,385 so với 0,358), đặc biệt trên màn hình không có chữ, nơi RRF bị kéo tụt.
+  \item[RQ3] Phân cụm K-means trên embedding ảnh phát hiện các nhóm chức năng nhận diện được (đăng nhập, bản đồ, mua sắm, hộp thoại), dù ranh giới giữa các cụm mềm.
+\end{description}
+
+\paragraph{Ý nghĩa thực tiễn.} Với bài toán tìm tham chiếu giao diện, không nên chỉ dùng tìm kiếm theo từ khoá hay chỉ dùng embedding ảnh; kết hợp hai tín hiệu bằng tổ hợp có trọng số là lựa chọn đơn giản, rẻ (khoảng 20\,ms mỗi truy vấn) và hiệu quả. Nguyên mẫu ứng dụng kèm trợ lý hội thoại cho thấy kết quả này có thể đưa vào công cụ hỗ trợ thiết kế thực tế.
+
+\paragraph{Hạn chế và hướng phát triển.} Các hạn chế chính đã nêu ở Mục~\ref{sec:limits}. Hướng tiếp theo gồm: tinh chỉnh CLIP bằng học tương phản trên các cặp màn hình--câu tóm tắt của tập train (15.743 màn hình, 78.715 câu); huấn luyện bộ mã hoá riêng cho ảnh khung; trọng số kết hợp thích nghi theo truy vấn; bổ sung tín hiệu bố cục (vị trí, kích thước thành phần); và đánh giá với người dùng thật cùng giao thức nhiều đáp án.

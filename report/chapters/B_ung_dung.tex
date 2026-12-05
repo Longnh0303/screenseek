@@ -1,4 +1,4 @@
-\chapter{Xây dựng hệ thống tìm kiếm và trợ lý hội thoại}
+\chapter{Ứng dụng tìm kiếm và trợ lý hội thoại}
 \label{chap:system}
 
 \section{Kiến trúc hệ thống}
@@ -111,3 +111,33 @@ Danh sách kết quả gần nhất cho phép trợ lý hiểu các tham chiếu
 \subsection{Đảm bảo tính bám sát dữ liệu}
 
 Để hạn chế hiện tượng ``ảo giác'' của mô hình ngôn ngữ (NFR06), lời nhắc hệ thống yêu cầu trợ lý: (i) chỉ trả lời dựa trên kết quả công cụ; (ii) không suy diễn thành phần không có trong dữ liệu; (iii) trích dẫn màn hình dưới dạng [\#screen\_id]; (iv) nói rõ khi không tìm thấy kết quả phù hợp và gợi ý cách diễn đạt lại. Vì dữ liệu và chỉ mục dùng tiếng Anh, trợ lý được hướng dẫn chuyển ý định của người dùng thành truy vấn tiếng Anh ngắn gọn theo phong cách câu tóm tắt màn hình. Cách này vừa hỗ trợ người dùng Việt Nam, vừa đưa truy vấn về gần phân bố của dữ liệu. Mọi lượt hội thoại được ghi nhật ký (công cụ, tham số, độ trễ, số token) để phục vụ đánh giá ở Mục~\ref{sec:chatbot-eval}.
+
+\section{Đánh giá trợ lý hội thoại}
+\label{sec:chatbot-eval}
+Trợ lý được đánh giá trên bộ 20 kịch bản tự xây dựng, gồm 26 lượt hội thoại, gọi API thật với GPT-4o-mini. Các kịch bản phủ các nhóm: tìm kiếm bằng tiếng Việt (6), bằng tiếng Anh (3), có lọc danh mục (2), hỏi tiếp theo thứ tự trong hội thoại nhiều lượt (3), so sánh (2), tìm bằng ảnh đính kèm (2) và câu hỏi ngoài phạm vi (2, kỳ vọng không gọi công cụ). Các chỉ số được tính tự động (Bảng~\ref{tab:chatbot}).
+
+\begin{table}[H]
+\centering
+\caption{Kết quả đánh giá trợ lý hội thoại (20 kịch bản, 26 lượt).}
+\label{tab:chatbot}
+\small
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Kết quả} \\
+\midrule
+Chọn đúng tập công cụ (theo lượt / theo kịch bản) & 26/26 (100\%) / 20/20 \\
+Tham số hợp lệ (trên số lượt gọi công cụ) & 24/24 \\
+Hiểu tham chiếu theo thứ tự (``màn hình thứ 2'') & 6/6 \\
+Bám sát: thành phần được nêu có trong dữ liệu công cụ & 6/6 \\
+Trích dẫn [\#id] hợp lệ & 26/26 \\
+Độ trễ mỗi lượt p50 / p95 & 4,43\,s / 5,96\,s \\
+Số token trung bình mỗi lượt & 4.649 \\
+Chi phí toàn bộ lượt đánh giá & $\approx$ 0,021 USD \\
+Lỗi API & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Nhận xét.} Trên bộ kiểm thử, trợ lý định tuyến đúng công cụ ở mọi lượt, tự viết truy vấn tiếng Anh từ câu hỏi tiếng Việt, hiểu đúng các tham chiếu theo thứ tự, và không bịa thành phần giao diện. Độ trễ p95 khoảng 6\,giây, đáp ứng NFR02 (dưới 10\,giây), với chi phí rất thấp (khoảng 0,001 USD mỗi kịch bản). Tuy nhiên, đây là bộ kiểm thử nhỏ tự xây dựng nên kết quả 100\% \emph{không} thể khái quát cho mọi cách đặt câu hỏi của người dùng thật. Một đánh giá với người dùng thực tế là cần thiết để kết luận chắc chắn hơn.
+
+\paragraph{Lỗi phát hiện trong quá trình phát triển.} Ở lần kiểm thử đầu, mô hình tự chèn ảnh dạng Markdown với đường dẫn tệp cục bộ (không hiển thị được trên giao diện) và có lượt thiếu trích dẫn [\#id]. Lỗi được khắc phục bằng cách bổ sung ràng buộc trong lời nhắc hệ thống và thêm bước hậu xử lý câu trả lời; ảnh kết quả được hiển thị qua lưới ảnh riêng thay vì nhúng vào văn bản. Bản ghi lỗi gốc được lưu lại để đối chiếu. Đây là minh hoạ điển hình cho việc đầu ra của LLM cần được kiểm thử tự động và có lớp kiểm soát phía hệ thống, thay vì chỉ dựa vào lời nhắc.

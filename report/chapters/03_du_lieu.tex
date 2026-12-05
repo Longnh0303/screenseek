@@ -1,4 +1,4 @@
-\chapter{Nguồn dữ liệu và phương thức thu thập}
+\chapter{Dữ liệu}
 \label{chap:data}
 
 \section{Nguồn dữ liệu}
@@ -143,17 +143,8 @@ Từ phân tích khám phá, có thể rút ra một số nhận xét định h�
   \item \textbf{Có sự lệch pha giữa câu tóm tắt và văn bản giao diện}: câu tóm tắt mô tả \emph{mục đích} của màn hình (``page displaying different categories''), trong khi văn bản giao diện chứa \emph{nội dung cụ thể} (``Outdoors \& Adventure | Tech | Family | \ldots''). Khoảng cách từ vựng này là thách thức chính đối với BM25.
 \end{enumerate}
 
-\section{Chia tập dữ liệu và giao thức sử dụng}
-
-Do hệ thống không huấn luyện mô hình, ba tập dữ liệu được sử dụng như sau:
-\begin{itemize}
-  \item \textbf{Tập test} (4.310 màn hình): làm kho tìm kiếm (\emph{gallery}) trong đánh giá định lượng. Mỗi câu tóm tắt là một truy vấn, tổng cộng 21.550 truy vấn.
-  \item \textbf{Tập val} (2.364 màn hình): dùng để chọn siêu tham số (trọng số kết hợp $\alpha$), tránh tối ưu trực tiếp trên tập test.
-  \item \textbf{Toàn bộ 22.417 màn hình}: dùng cho hệ thống demo và cho phân tích phân cụm.
-\end{itemize}
-
-Một điểm quan trọng để đánh giá khách quan là \textbf{tránh rò rỉ dữ liệu}: câu tóm tắt \emph{không} được đưa vào chỉ mục BM25, vì chúng chính là truy vấn đánh giá. Nếu đưa vào, BM25 sẽ đạt độ chính xác gần như tuyệt đối một cách giả tạo. Chỉ mục BM25 chỉ chứa văn bản giao diện và tên ứng dụng, tức là những thông tin luôn có sẵn đối với một màn hình mới chưa được gán nhãn.
-
-\section{Vấn đề bản quyền và đạo đức}
+\section{Giấy phép, đạo đức và hạn chế của dữ liệu}
 
 Tập dữ liệu được phát hành theo giấy phép CC-BY-4.0 và chỉ gồm giao diện của các ứng dụng công khai trên Google Play. Một số màn hình có thể chứa nội dung mẫu như tên hoặc ảnh đại diện, nhưng đây là dữ liệu được thu thập trong quá trình thao tác thử nghiệm và đã được công bố rộng rãi cho cộng đồng nghiên cứu. Hệ thống không thu thập dữ liệu cá nhân của người dùng cuối. Ảnh do người dùng tải lên chỉ được xử lý cục bộ, trừ khi người dùng chủ động gửi kèm cho trợ lý hội thoại.
+
+Bộ dữ liệu có một số hạn chế cần lưu ý khi diễn giải kết quả: (i) chỉ gồm ứng dụng Android, được thu thập khoảng năm 2017, nên phong cách thiết kế có thể đã cũ; (ii) câu tóm tắt và văn bản giao diện chủ yếu bằng tiếng Anh; (iii) mỗi câu tóm tắt chỉ gắn với đúng một màn hình, trong khi thực tế nhiều màn hình khác có thể cùng phù hợp, nên các chỉ số truy hồi ở Chương~\ref{chap:exp} là cận dưới của chất lượng thực tế; (iv) số màn hình của mỗi ứng dụng không đồng đều (tối đa 45), nhưng không ứng dụng nào chi phối kho dữ liệu.

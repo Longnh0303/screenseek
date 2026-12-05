@@ -17,8 +17,12 @@
 \usepackage{setspace}\onehalfspacing
 \usepackage{microtype}
 \usepackage{titlesec}
-\titleformat{\chapter}[display]{\bfseries\Large\centering}{\MakeUppercase{\chaptername}~\thechapter}{0.5em}{\LARGE\MakeUppercase}
-\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+\titleformat{\chapter}[hang]{\bfseries\Large}{\thechapter.}{0.6em}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{18pt}{10pt}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{\par\vspace{6pt}}{}{\PackageWarning{patch}{chapter patch failed}}
+\makeatother
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\itshape ScreenSeek}\fancyhead[R]{\small\itshape\leftmark}
@@ -84,14 +88,24 @@
 \pagenumbering{arabic}
 
 \input{chapters/01_gioi_thieu}
-\input{chapters/02_bai_toan}
+\input{chapters/02_lien_quan}
 \input{chapters/03_du_lieu}
-\input{chapters/04_to_chuc_du_lieu}
-\input{chapters/05_he_thong}
-\input{chapters/06_thuc_nghiem}
-\input{chapters/07_ket_luan}
+\input{chapters/04_phuong_phap}
+\input{chapters/05_thiet_lap}
+\input{chapters/06_ket_qua}
+\input{chapters/07_thao_luan}
+\input{chapters/08_ket_luan}
+\input{chapters/09_dong_gop_ai}
 
+\clearpage
 \bibliographystyle{unsrtnat}
 \bibliography{references}
+
+\clearpage
+\appendix
+\titleformat{\chapter}[hang]{\bfseries\Large}{\appendixname~\thechapter.}{0.6em}{\MakeUppercase}
+\input{chapters/A_thiet_ke}
+\input{chapters/B_ung_dung}
+\input{chapters/C_bo_sung}
 
 \end{document}
