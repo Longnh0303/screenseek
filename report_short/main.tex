@@ -41,6 +41,7 @@
 \usepackage{xcolor}
 \usepackage[numbers,sort&compress]{natbib}
 \setlength{\bibsep}{1pt}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 \renewcommand{\figurename}{Hình}
@@ -68,6 +69,9 @@
 Giảng viên hướng dẫn: & \textbf{PGS. TS. Phạm Tiến Lâm} \\
 Nhóm thực hiện:       & Nguyễn Hải Long \;·\; Phạm Đức Long \;·\; Đặng Đình Khánh \\
 \end{tabular}\par
+\vspace{3pt}
+{\small Mã nguồn: \url{https://github.com/Longnh0303/screenseek}\\
+Dữ liệu: \url{https://huggingface.co/datasets/rootsautomation/RICO-Screen2Words} (revision \code{fcd10c2}, CC-BY-4.0)\par}
 \vspace{4pt}
 {Hà Nội, tháng 11 năm 2026\par}
 \end{center}
@@ -98,7 +102,7 @@ RICO~\cite{deka2017rico} cung cấp ảnh chụp và cây giao diện của ứn
 % ======================= 3 =======================
 \section{Dữ liệu và phân tích khám phá}
 
-Dữ liệu là bộ \textbf{RICO-Screen2Words} trên Hugging Face, giấy phép CC-BY-4.0, phiên bản được ghim tại revision \code{fcd10c2} (kho \code{rootsautomation/RICO-Screen2Words}). Mỗi màn hình có ảnh chụp, ảnh ngữ nghĩa, cây giao diện JSON, 5 câu tóm tắt tiếng Anh và siêu dữ liệu ứng dụng. Tiền xử lý gồm: thu nhỏ ảnh về cạnh dài 1024 điểm ảnh; duyệt đệ quy cây giao diện (chỉ nút hiển thị) để lấy \code{ui\_text} (chữ \code{text} và \code{content-desc}, đã loại trùng) và thống kê thành phần theo 14 loại; lưu siêu dữ liệu vào SQLite. Không có bản ghi nào lỗi phân tích cú pháp.
+Dữ liệu là bộ \textbf{RICO-Screen2Words} trên Hugging Face (\url{https://huggingface.co/datasets/rootsautomation/RICO-Screen2Words}), giấy phép CC-BY-4.0, phiên bản được ghim tại revision \code{fcd10c2}. Mỗi màn hình có ảnh chụp, ảnh ngữ nghĩa, cây giao diện JSON, 5 câu tóm tắt tiếng Anh và siêu dữ liệu ứng dụng. Tiền xử lý gồm: thu nhỏ ảnh về cạnh dài 1024 điểm ảnh; duyệt đệ quy cây giao diện (chỉ nút hiển thị) để lấy \code{ui\_text} (chữ \code{text} và \code{content-desc}, đã loại trùng) và thống kê thành phần theo 14 loại; lưu siêu dữ liệu vào SQLite. Không có bản ghi nào lỗi phân tích cú pháp.
 
 \begin{table}[H]
 \centering
@@ -243,6 +247,8 @@ $\Delta$ Weighted $-$ BM25 & +0,137 [0,129; 0,145] & -- \\
 \section{Kết luận}
 
 Đề tài so sánh có kiểm soát các cách truy hồi màn hình giao diện bằng mô tả ngôn ngữ tự nhiên. CLIP không tinh chỉnh dùng được cho ảnh giao diện nếu đủ lớn và ảnh được đệm vuông (RQ1). Kết hợp chữ và hình tốt hơn mọi phương pháp đơn lẻ với khác biệt có ý nghĩa thống kê, và kết hợp có trọng số tốt hơn RRF, nhất là trên màn hình ít chữ (RQ2). Phân cụm trên embedding ảnh phát hiện các nhóm chức năng nhận diện được (RQ3). Hướng phát triển gồm tinh chỉnh CLIP trên 78.715 cặp màn hình--câu tóm tắt của tập train, trọng số kết hợp thích nghi theo truy vấn, bổ sung tín hiệu bố cục và đánh giá với người dùng thật.
+
+\paragraph{Tính tái lập.} Toàn bộ mã nguồn, cấu hình, kết quả đánh giá (\code{eval/results/*.json}) và hướng dẫn chạy lại có tại \url{https://github.com/Longnh0303/screenseek}; dữ liệu được tự động tải từ Hugging Face theo hướng dẫn trong \code{README.md} và \code{DATA.md}.
 
 % ======================= Phân công & AI =======================
 \section*{Phân công và khai báo sử dụng công cụ AI}
